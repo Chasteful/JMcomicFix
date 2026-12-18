@@ -35,6 +35,7 @@ import net.ccbluex.liquidbounce.features.addon.AddonApi
 import net.ccbluex.liquidbounce.features.module.modules.combat.ModuleAimbot
 import net.ccbluex.liquidbounce.features.module.modules.combat.ModuleAutoLeave
 import net.ccbluex.liquidbounce.features.module.modules.combat.ModuleAutoRod
+import net.ccbluex.liquidbounce.features.module.modules.combat.ModuleAutoShield
 import net.ccbluex.liquidbounce.features.module.modules.combat.ModuleAutoShoot
 import net.ccbluex.liquidbounce.features.module.modules.combat.ModuleAutoWeapon
 import net.ccbluex.liquidbounce.features.module.modules.combat.ModuleFakeLag
@@ -106,6 +107,7 @@ import net.ccbluex.liquidbounce.features.module.modules.misc.ModuleInventoryTrac
 import net.ccbluex.liquidbounce.features.module.modules.misc.ModuleItemScroller
 import net.ccbluex.liquidbounce.features.module.modules.misc.ModuleMacros
 import net.ccbluex.liquidbounce.features.module.modules.misc.ModuleMiddleClickAction
+import net.ccbluex.liquidbounce.features.module.modules.misc.ModuleNoBooks
 import net.ccbluex.liquidbounce.features.module.modules.misc.ModuleNotifier
 import net.ccbluex.liquidbounce.features.module.modules.misc.ModulePacketLogger
 import net.ccbluex.liquidbounce.features.module.modules.misc.ModuleSpammer
@@ -193,6 +195,7 @@ import net.ccbluex.liquidbounce.features.module.modules.render.ModuleBetterInven
 import net.ccbluex.liquidbounce.features.module.modules.render.ModuleBlockESP
 import net.ccbluex.liquidbounce.features.module.modules.render.ModuleBlockOutline
 import net.ccbluex.liquidbounce.features.module.modules.render.ModuleBreadcrumbs
+import net.ccbluex.liquidbounce.features.module.modules.render.ModuleCapes
 import net.ccbluex.liquidbounce.features.module.modules.render.ModuleChams
 import net.ccbluex.liquidbounce.features.module.modules.render.ModuleClickGui
 import net.ccbluex.liquidbounce.features.module.modules.render.ModuleCombineMobs
@@ -207,6 +210,7 @@ import net.ccbluex.liquidbounce.features.module.modules.render.ModuleHud
 import net.ccbluex.liquidbounce.features.module.modules.render.ModuleItemChams
 import net.ccbluex.liquidbounce.features.module.modules.render.ModuleItemESP
 import net.ccbluex.liquidbounce.features.module.modules.render.ModuleItemTags
+import net.ccbluex.liquidbounce.features.module.modules.render.ModuleKillEffects
 import net.ccbluex.liquidbounce.features.module.modules.render.ModuleLogoffSpot
 import net.ccbluex.liquidbounce.features.module.modules.render.ModuleMobOwners
 import net.ccbluex.liquidbounce.features.module.modules.render.ModuleNewChunks
@@ -219,6 +223,7 @@ import net.ccbluex.liquidbounce.features.module.modules.render.ModuleProphuntESP
 import net.ccbluex.liquidbounce.features.module.modules.render.ModuleProtectionZones
 import net.ccbluex.liquidbounce.features.module.modules.render.ModuleQuickPerspectiveSwap
 import net.ccbluex.liquidbounce.features.module.modules.render.ModuleRadar
+import net.ccbluex.liquidbounce.features.module.modules.render.ModuleSandevistan
 import net.ccbluex.liquidbounce.features.module.modules.render.ModuleSilentHotbar
 import net.ccbluex.liquidbounce.features.module.modules.render.ModuleSkinChanger
 import net.ccbluex.liquidbounce.features.module.modules.render.ModuleSmoothCamera
@@ -464,6 +469,7 @@ object ModuleManager : EventListener, Collection<ClientModule> by modules {
             ModuleAutoLeave,
             ModuleAutoBuff,
             ModuleAutoRod,
+            ModuleAutoShield,
             ModuleAutoWeapon,
             ModuleFakeLag,
             ModuleInterceptElytra,
@@ -549,6 +555,7 @@ object ModuleManager : EventListener, Collection<ClientModule> by modules {
             ModuleDebugRecorder,
             ModuleAntiCheatDetect,
             ModuleEasyPearl,
+            ModuleNoBooks,
 
             // Movement
             ModuleAirJump,
@@ -675,6 +682,9 @@ object ModuleManager : EventListener, Collection<ClientModule> by modules {
             ModuleSkinChanger,
             ModuleProtectionZones,
             ModuleCrosshair,
+            ModuleKillEffects,
+            ModuleCapes,
+            ModuleSandevistan,
             ModuleWings,
             ModulePotionFX,
             ModuleTotemEffect,

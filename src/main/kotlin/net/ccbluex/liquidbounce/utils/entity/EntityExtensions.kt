@@ -795,6 +795,9 @@ fun Entity.doesCollideAt(pos: Vec3 = this.position()): Boolean {
     return !this.level().noBlockCollision(this, getBoundingBoxAt(pos))
 }
 
+fun Entity.standsOnGroundAt(pos: Vec3): Boolean =
+    !this.level().noBlockCollision(this, this.getBoundingBoxAt(pos).move(0.0, -1.0, 0.0))
+
 /**
  * Check if the entity is likely falling to the void based on the given position and bounding box.
  */

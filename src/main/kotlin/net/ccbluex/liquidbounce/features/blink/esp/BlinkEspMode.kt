@@ -32,7 +32,8 @@ import net.ccbluex.liquidbounce.render.engine.type.Color4b
 import net.ccbluex.liquidbounce.render.renderEnvironment
 import net.ccbluex.liquidbounce.render.withPositionRelativeToCamera
 import net.ccbluex.liquidbounce.utils.aiming.data.Rotation
-import net.ccbluex.liquidbounce.utils.render.WireframePlayer
+import net.ccbluex.liquidbounce.utils.render.WireframeEntity
+import net.ccbluex.liquidbounce.utils.render.bodyYaw
 import net.ccbluex.liquidbounce.utils.render.isCustom
 import net.ccbluex.liquidbounce.utils.render.scaleLightCoords
 import net.ccbluex.liquidbounce.utils.render.setPosition
@@ -137,17 +138,12 @@ class BlinkEspWireframe(
     private val color by color("Color", Color4b(36, 32, 147, 87))
     private val outlineColor by color("OutlineColor", Color4b(36, 32, 147, 255))
 
-    private val wireframePlayer = WireframePlayer()
 
     @Suppress("unused")
     private val renderHandler = handler<WorldRenderEvent> {
         val (entity, pos, rotation) = this.getEspData.get() ?: return@handler
 
-        wireframePlayer.pos = pos
-        wireframePlayer.pose = entity.pose
-        wireframePlayer.swimAmount = (entity as? LivingEntity)?.getSwimAmount(it.partialTicks) ?: 0f
-        wireframePlayer.setRotation(rotation)
-        wireframePlayer.render(it, color, outlineColor)
+        WireframeEntity(entity, pos, color, outlineColor).render(it, bodyYaw(entity, it.partialTicks))
     }
 }
 

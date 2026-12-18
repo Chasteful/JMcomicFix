@@ -1,0 +1,23 @@
+{
+  "name": "Island",
+  "description": "I don't know how to describe it",
+  "enabled": false,
+  "singleton": true,
+  "alignment": {
+    "horizontalAlignment": "CenterTranslated",
+    "horizontalOffset": -255,
+    "verticalAlignment": "Top",
+    "verticalOffset": 20
+  },
+  "values": [
+    {
+      "type": "FLOAT",
+      "name": "Scale",
+      "value": 1.0,
+      "range": {
+        "min": 0.5,
+        "max": 2.0
+      }
+    }
+  ]
+}

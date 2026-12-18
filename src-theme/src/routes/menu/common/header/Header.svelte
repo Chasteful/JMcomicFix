@@ -1,17 +1,20 @@
 <script lang="ts">
-    import LiquidBounceLogo from "../../../../components/LiquidBounceLogo.svelte";
     import Account from "./account/Account.svelte";
-    import AnimatedLogo from "./AnimatedLogo.svelte";
     import Notifications from "./Notifications.svelte";
     import {listen} from "../../../../integration/ws";
-    import {location} from "svelte-spa-router";
     import type {
         AccountManagerAdditionEvent,
         AccountManagerLoginEvent,
         AccountManagerMessageEvent
     } from "../../../../integration/events";
     import {notification} from "./notification_store";
+    import Logo from "./Logo.svelte";
+    import {location} from "svelte-spa-router";
     import {isAnniversary} from "../../../../util/utils";
+    import AnimatedLogo from "./AnimatedLogo.svelte";
+
+    export let showAccount: boolean;
+    export let showHeader: boolean;
 
     $: showAnniversaryLogo = $location === "/title" && isAnniversary();
 
@@ -56,31 +59,37 @@
     });
 </script>
 
+{#if showHeader}
 <div class="header">
     <div class="logo-wrapper">
         <div class="logo" class:visible={showAnniversaryLogo} aria-hidden={!showAnniversaryLogo}>
             <AnimatedLogo/>
         </div>
         <div class="logo" class:visible={!showAnniversaryLogo} aria-hidden={showAnniversaryLogo}>
-            <LiquidBounceLogo
-                    width="261.263px"
-                    height="98px"
-                    badgeFill="var(--accent-color)"
-            />
+            <Logo/>
         </div>
     </div>
 
-    <Notifications/>
-
-    <Account/>
+    <div class="notifications">
+        <Notifications/>
+    </div>
+    {#if showAccount}
+        <Account/>
+    {/if}
 </div>
-
+{/if}
 <style lang="scss">
   .header {
     display: flex;
     justify-content: space-between;
-    margin-bottom: 60px;
     align-items: center;
+    margin-bottom: 60px;
+  }
+
+  .notifications {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
   }
 
   .logo-wrapper {
@@ -90,7 +99,6 @@
   .logo {
     grid-area: 1 / 1;
     opacity: 0;
-    pointer-events: none;
     transition: opacity .2s ease;
 
     &.visible {

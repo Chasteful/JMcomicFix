@@ -1,0 +1,38 @@
+{
+  "name": "Information",
+  "description": "Displays your framerate and movement speed and coordinates.",
+  "enabled": true,
+  "singleton": true,
+  "alignment": {
+    "horizontalAlignment": "Left",
+    "horizontalOffset": 10,
+    "verticalAlignment": "Bottom",
+    "verticalOffset": 5
+  },
+  "values": [
+    {
+      "type": "FLOAT",
+      "name": "Scale",
+      "value": 1.0,
+      "range": {
+        "min": 0.5,
+        "max": 2.0
+      }
+    },
+    {
+      "type": "BOOLEAN",
+      "name": "Fps",
+      "value": true
+    },
+    {
+      "type": "BOOLEAN",
+      "name": "Bps",
+      "value": true
+    },
+    {
+      "type": "BOOLEAN",
+      "name": "Xyz",
+      "value": true
+    }
+  ]
+}

@@ -35,6 +35,7 @@ import net.ccbluex.liquidbounce.render.engine.type.Color4b
 import net.ccbluex.liquidbounce.utils.entity.PlayerSimulationCache
 import net.ccbluex.liquidbounce.utils.entity.horizontalSpeed
 import net.ccbluex.liquidbounce.utils.entity.isCloseToEdge
+import net.ccbluex.liquidbounce.utils.entity.standsOnGroundAt
 import net.ccbluex.liquidbounce.utils.entity.wouldBeCloseToFallOff
 import net.ccbluex.liquidbounce.utils.kotlin.EventPriorityConvention
 import net.ccbluex.liquidbounce.utils.math.bottomCenter
@@ -50,15 +51,14 @@ import kotlin.math.min
  * Prevents you from falling down as if you were sneaking.
  */
 object ModuleSafeWalk : ClientModule("SafeWalk", ModuleCategories.MOVEMENT) {
-
     @Suppress("UnusedPrivateProperty")
-    private val modes = choices("Mode", 1, ::safeWalkChoices) // Default safe mode
+    private val modes = choices("Mode", 0, ::safeWalkChoices) // Default onEdge mode
 
     fun safeWalkChoices(mode: ModeValueGroup<Mode>): Array<Mode> {
         return arrayOf(
+            OnEdge(mode),
             NoneMode(mode),
-            Safe(mode),
-            OnEdge(mode)
+            Safe(mode)
         )
     }
 
@@ -72,6 +72,7 @@ object ModuleSafeWalk : ClientModule("SafeWalk", ModuleCategories.MOVEMENT) {
     }
 
     private class OnEdge(override val parent: ModeValueGroup<Mode>) : Mode("OnEdge") {
+        private val ignoreLowElevation by boolean("IgnoreLowElevation ",true)
 
         private val edgeDistance = floatRange("Distance", 0.1f..0.15f, 0.05f..0.5f).asRefreshable()
         private var center: Vec3? = null
@@ -91,7 +92,6 @@ object ModuleSafeWalk : ClientModule("SafeWalk", ModuleCategories.MOVEMENT) {
         private val mode by enumChoice("Mode", OnEdgeMode.STOP)
         private val sneak by intRange("Sneak", 0..0, 0..20, suffix = "ticks")
         private var sneakTicks = 0
-        private val jump by boolean("Jump", false)
 
         /**
          * The input handler tracks the movement of the player and calculates the predicted future position.
@@ -100,7 +100,11 @@ object ModuleSafeWalk : ClientModule("SafeWalk", ModuleCategories.MOVEMENT) {
         val inputHandler = handler<MovementInputEvent>(
             priority = EventPriorityConvention.OBJECTION_AGAINST_EVERYTHING
         ) { event ->
-            val shouldBeActive = player.onGround() && !event.sneak
+            val playerSimulation = PlayerSimulationCache.getSimulationForLocalPlayer()
+            val nextTick = playerSimulation.getSnapshotAt(1)
+            val willStandsOnGround = player.standsOnGroundAt(playerSimulation.getSnapshotAt(5).pos)
+
+            val shouldBeActive = player.onGround() && !event.sneak && !(willStandsOnGround && ignoreLowElevation)
             if (shouldBeActive) {
                 val isOnEdge = player.isCloseToEdge(
                     event.directionalInput,
@@ -111,7 +115,7 @@ object ModuleSafeWalk : ClientModule("SafeWalk", ModuleCategories.MOVEMENT) {
 
                     val center = center
                     if (center != null) {
-                        val nextTick = PlayerSimulationCache.getSimulationForLocalPlayer().getSnapshotAt(1)
+
                         debugGeometry("Center") {
                             DebuggedPoint(center, Color4b.BLUE, 0.05)
                         }
@@ -166,10 +170,6 @@ object ModuleSafeWalk : ClientModule("SafeWalk", ModuleCategories.MOVEMENT) {
                     }
                 }
 
-                // Can do cool tricks with jumping
-                if (jump) {
-                    event.jump = true
-                }
             }
 
             if (sneakTicks > 0) {
@@ -192,5 +192,4 @@ object ModuleSafeWalk : ClientModule("SafeWalk", ModuleCategories.MOVEMENT) {
         }
 
     }
-
 }

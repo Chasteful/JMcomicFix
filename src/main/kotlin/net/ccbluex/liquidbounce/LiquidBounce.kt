@@ -115,6 +115,7 @@ import net.ccbluex.liquidbounce.utils.kotlin.Minecraft
 import net.ccbluex.liquidbounce.utils.navigation.teleport.TeleportManager
 import net.ccbluex.liquidbounce.utils.network.LocalPlayerFallDamageTracker
 import net.ccbluex.liquidbounce.utils.network.PositionPacketSeparator
+import net.ccbluex.liquidbounce.utils.session.PlayTimeTracker
 import net.minecraft.client.gui.screens.TitleScreen
 import net.minecraft.resources.Identifier
 import net.minecraft.server.packs.resources.PreparableReloadListener
@@ -123,6 +124,8 @@ import java.io.InputStream
 import java.util.concurrent.CancellationException
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.Executor
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.measureTime
 import net.minecraft.util.Unit as MinecraftUnit
@@ -336,6 +339,11 @@ object LiquidBounce : EventListener {
         IndicatorRenderer
 
         AddonManager.discover()
+
+        Executors.newSingleThreadScheduledExecutor().scheduleAtFixedRate(
+            { PlayTimeTracker.update()},
+            0, 1, TimeUnit.SECONDS
+        )
     }
 
     /**

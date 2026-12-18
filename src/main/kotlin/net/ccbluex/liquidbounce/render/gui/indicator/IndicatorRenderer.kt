@@ -28,8 +28,10 @@ import net.ccbluex.liquidbounce.utils.kotlin.EventPriorityConvention.READ_FINAL_
 import net.ccbluex.liquidbounce.utils.render.WorldToScreen
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import org.joml.Vector2f
+import java.util.IdentityHashMap
 import kotlin.math.abs
 import kotlin.math.atan2
+import kotlin.math.sqrt
 
 /**
  * Draws the arrows and tags modules submit for the current frame.
@@ -38,7 +40,8 @@ import kotlin.math.atan2
  * their own [OverlayRenderEvent] handler, and this one, registered to run last, draws and then clears the frame.
  *
  * An arrow sits on the projection of its target, and is pulled onto the screen border once that projection leaves the
- * screen, or once the target is behind the camera. Its tag is drawn one step further inwards.
+ * screen, or once the target is behind the camera. Its tag is drawn one step further inwards. A target can ask to be
+ * smoothed, so that its arrow glides there over the following frames instead of jumping.
  */
 object IndicatorRenderer : EventListener {
 
@@ -67,6 +70,16 @@ object IndicatorRenderer : EventListener {
 
     private val order: Comparator<IndicatorRenderState> = Comparator.comparingInt { it.priority }
 
+    /**
+     * Where each smoothed target's arrow was last drawn, as an offset from the screen center.
+     */
+    private val smoothedOffsets = IdentityHashMap<Any, Vector2f>()
+
+    /**
+     * The smoothed targets that appeared this frame, so the ones that left can drop their offset.
+     */
+    private val smoothedThisFrame = ArrayList<Any>()
+
     fun submit(state: IndicatorRenderState) {
         submitted += state
     }
@@ -90,6 +103,8 @@ object IndicatorRenderer : EventListener {
             }
         } finally {
             submitted.clear()
+            smoothedOffsets.keys.retainAll(smoothedThisFrame)
+            smoothedThisFrame.clear()
         }
     }
 
@@ -115,13 +130,8 @@ object IndicatorRenderer : EventListener {
         val halfHeight = centerY * (1.0F - inset)
 
         val anchor: Vector2f
-        val outward: Vector2f
-
         if (offset != null) {
             anchor = IndicatorGeometry.clampToBorder(offset.x, offset.y, halfWidth, halfHeight, BORDER_MARGIN)
-            // A target exactly at the screen center has no direction to point at, the arrow then points straight
-            // down. Mutates offset, which is not needed in its raw form past this point.
-            outward = if (offset.lengthSquared() == 0.0F) Vector2f(0.0F, 1.0F) else offset.normalize()
         } else {
             // Behind the camera, where calculateScreenPos gives up. calculateScreenOffset still carries the
             // direction, but not a usable length: it shrinks the further behind the target is, which would drag the
@@ -131,12 +141,42 @@ object IndicatorRenderer : EventListener {
             direction.normalize()
 
             anchor = IndicatorGeometry.borderPoint(direction.x, direction.y, halfWidth, halfHeight, BORDER_MARGIN)
-            outward = direction
         }
 
-        val style = if (inView) state.inViewIndicatorStyle else state.indicatorStyle
-        val anchorX = centerX + anchor.x
-        val anchorY = centerY + anchor.y
+        val smoothedAnchor = if (state.smoothed) {
+            val key = state.smoothingKey ?: state
+            smoothedThisFrame += key
+            val previous = smoothedOffsets.getOrPut(key) { Vector2f(anchor) }
+            IndicatorGeometry.smooth(previous, anchor, state.smoothingFactor.coerceIn(0.0F, 1.0F))
+            previous
+        } else {
+            anchor
+        }
+
+        drawAnchored(
+            ctx = ctx,
+            state = state,
+            anchorX = centerX + smoothedAnchor.x,
+            anchorY = centerY + smoothedAnchor.y,
+            centerX = centerX,
+            centerY = centerY,
+            style = if (inView) state.inViewIndicatorStyle else state.indicatorStyle,
+        )
+    }
+
+    private fun drawAnchored(
+        ctx: GuiGraphicsExtractor,
+        state: IndicatorRenderState,
+        anchorX: Float,
+        anchorY: Float,
+        centerX: Float,
+        centerY: Float,
+        style: IndicatorStyle,
+    ) {
+        val offsetX = anchorX - mc.window.guiScaledWidth * 0.5F
+        val offsetY = anchorY - mc.window.guiScaledHeight * 0.5F
+        val length = sqrt(offsetX * offsetX + offsetY * offsetY)
+        val outward = if (length == 0.0F) Vector2f(0.0F, 1.0F) else Vector2f(offsetX / length, offsetY / length)
         val tagDistance = style.length + TAG_GAP
 
         // Lay the tag out on the far side of the arrow, then pull it back inside the screen. Doing it here keeps

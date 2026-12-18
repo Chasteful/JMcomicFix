@@ -445,6 +445,9 @@ public final class net/ccbluex/liquidbounce/event/events/NotificationEvent : net
 }
 
 public final class net/ccbluex/liquidbounce/event/events/NotificationEvent$Severity : java/lang/Enum {
+	public static final field BLINK Lnet/ccbluex/liquidbounce/event/events/NotificationEvent$Severity;
+	public static final field BLINKED Lnet/ccbluex/liquidbounce/event/events/NotificationEvent$Severity;
+	public static final field BLINKING Lnet/ccbluex/liquidbounce/event/events/NotificationEvent$Severity;
 	public static final field DISABLED Lnet/ccbluex/liquidbounce/event/events/NotificationEvent$Severity;
 	public static final field ENABLED Lnet/ccbluex/liquidbounce/event/events/NotificationEvent$Severity;
 	public static final field ERROR Lnet/ccbluex/liquidbounce/event/events/NotificationEvent$Severity;
@@ -1242,15 +1245,21 @@ public final class net/ccbluex/liquidbounce/integration/theme/component/HudCompo
 }
 
 public final class net/ccbluex/liquidbounce/integration/theme/component/HudComponentTweak : java/lang/Enum, net/ccbluex/liquidbounce/config/types/list/Tagged {
+	public static final field DISABLE_ALL_GAME_HUD Lnet/ccbluex/liquidbounce/integration/theme/component/HudComponentTweak;
+	public static final field DISABLE_CHAT_HUD Lnet/ccbluex/liquidbounce/integration/theme/component/HudComponentTweak;
 	public static final field DISABLE_CROSSHAIR Lnet/ccbluex/liquidbounce/integration/theme/component/HudComponentTweak;
 	public static final field DISABLE_EXP_BAR Lnet/ccbluex/liquidbounce/integration/theme/component/HudComponentTweak;
+	public static final field DISABLE_EXP_NUMBER Lnet/ccbluex/liquidbounce/integration/theme/component/HudComponentTweak;
 	public static final field DISABLE_HELD_ITEM_TOOL_TIP Lnet/ccbluex/liquidbounce/integration/theme/component/HudComponentTweak;
+	public static final field DISABLE_ITEM_ICONS Lnet/ccbluex/liquidbounce/integration/theme/component/HudComponentTweak;
 	public static final field DISABLE_LOCATOR_BAR Lnet/ccbluex/liquidbounce/integration/theme/component/HudComponentTweak;
 	public static final field DISABLE_OVERLAY_MESSAGE Lnet/ccbluex/liquidbounce/integration/theme/component/HudComponentTweak;
+	public static final field DISABLE_PLAYER_LIST_HUD Lnet/ccbluex/liquidbounce/integration/theme/component/HudComponentTweak;
 	public static final field DISABLE_SCOREBOARD Lnet/ccbluex/liquidbounce/integration/theme/component/HudComponentTweak;
 	public static final field DISABLE_STATUS_BAR Lnet/ccbluex/liquidbounce/integration/theme/component/HudComponentTweak;
 	public static final field DISABLE_STATUS_EFFECT_OVERLAY Lnet/ccbluex/liquidbounce/integration/theme/component/HudComponentTweak;
 	public static final field DISABLE_SUBTITLE_OVERLAY Lnet/ccbluex/liquidbounce/integration/theme/component/HudComponentTweak;
+	public static final field DISABLE_TITLE Lnet/ccbluex/liquidbounce/integration/theme/component/HudComponentTweak;
 	public static final field TWEAK_HOTBAR Lnet/ccbluex/liquidbounce/integration/theme/component/HudComponentTweak;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public fun getTag ()Ljava/lang/String;
@@ -2238,5 +2247,29 @@ public final class net/ccbluex/liquidbounce/utils/render/Alignment : net/ccbluex
 	public final fun getVerticalAlignment ()Lnet/ccbluex/liquidbounce/utils/render/Alignment$ScreenAxisY;
 	public final fun getVerticalOffset ()I
 	public final fun setFrom (Lnet/ccbluex/liquidbounce/utils/render/Alignment;)V
+}
+
+public final class net/ccbluex/liquidbounce/utils/session/GameWins : net/ccbluex/liquidbounce/event/EventListener {
+	public fun after (ILjava/lang/Runnable;)Ljava/lang/AutoCloseable;
+	public fun every (ILjava/lang/Runnable;)Ljava/lang/AutoCloseable;
+	public fun on (Ljava/lang/Class;Ljava/util/function/Consumer;)Ljava/lang/AutoCloseable;
+	public fun on (Ljava/lang/Class;SLjava/util/function/Consumer;)Ljava/lang/AutoCloseable;
+	public fun onTick (Ljava/lang/Runnable;)Ljava/lang/AutoCloseable;
+}
+
+public final class net/ccbluex/liquidbounce/utils/session/KilledTarget : net/ccbluex/liquidbounce/event/EventListener {
+	public fun after (ILjava/lang/Runnable;)Ljava/lang/AutoCloseable;
+	public fun every (ILjava/lang/Runnable;)Ljava/lang/AutoCloseable;
+	public fun on (Ljava/lang/Class;Ljava/util/function/Consumer;)Ljava/lang/AutoCloseable;
+	public fun on (Ljava/lang/Class;SLjava/util/function/Consumer;)Ljava/lang/AutoCloseable;
+	public fun onTick (Ljava/lang/Runnable;)Ljava/lang/AutoCloseable;
+}
+
+public final class net/ccbluex/liquidbounce/utils/session/PlayerDeadEventListener : net/ccbluex/liquidbounce/event/EventListener {
+	public fun after (ILjava/lang/Runnable;)Ljava/lang/AutoCloseable;
+	public fun every (ILjava/lang/Runnable;)Ljava/lang/AutoCloseable;
+	public fun on (Ljava/lang/Class;Ljava/util/function/Consumer;)Ljava/lang/AutoCloseable;
+	public fun on (Ljava/lang/Class;SLjava/util/function/Consumer;)Ljava/lang/AutoCloseable;
+	public fun onTick (Ljava/lang/Runnable;)Ljava/lang/AutoCloseable;
 }
 

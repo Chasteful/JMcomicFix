@@ -59,6 +59,12 @@ class ClickGuiValueChangeEvent(val configurable: ValueGroup) : Event(), WebSocke
     override val serializeAsync get() = false
 }
 
+@Tag("hudValueChange")
+class HudValueChangeEvent(val configurable: ValueGroup) : Event(),WebSocketEvent
+
+@Tag("nameProtectValueChange")
+class NameProtectEvent(val value: Boolean) : Event(),WebSocketEvent
+
 @Tag("spaceSeperatedNamesChange")
 class SpaceSeperatedNamesChangeEvent(val value: Boolean) : Event(), WebSocketEvent
 
@@ -94,7 +100,7 @@ class FriendChangeEvent(val name: String, val added: Boolean) : Event()
 class NotificationEvent(val title: String, val message: String, val severity: Severity) : Event(), WebSocketEvent {
     @AddonApi
     enum class Severity {
-        INFO, SUCCESS, ERROR, ENABLED, DISABLED
+        INFO, SUCCESS, ERROR, ENABLED, DISABLED, BLINK, BLINKED, BLINKING
     }
 }
 
@@ -102,7 +108,7 @@ class NotificationEvent(val title: String, val message: String, val severity: Se
 class GameModeChangeEvent(val gameMode: GameType) : Event(), WebSocketEvent
 
 @Tag("targetChange")
-class TargetChangeEvent(val target: PlayerData?) : Event(), WebSocketEvent
+class TargetChangeEvent(val target: PlayerData?,val distant: Float) : Event(), WebSocketEvent
 
 @Tag("blockCountChange")
 class BlockCountChangeEvent(val nextBlock: Block?, val count: Int?) : Event(), WebSocketEvent
@@ -239,3 +245,10 @@ object UserLoggedInEvent : Event(), WebSocketEvent
 
 @Tag("userLoggedOut")
 object UserLoggedOutEvent : Event(), WebSocketEvent
+
+@Tag("selectingHotbarSlotSilently")
+class SelectingHotbarSlotSilentlyEvent : Event(), WebSocketEvent
+
+@Tag("resetHotbarSlotSilently")
+class ResetHotbarSlotSilentlyEvent : Event(), WebSocketEvent
+

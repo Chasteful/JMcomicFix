@@ -164,6 +164,7 @@ class IndicatorGeometryTest {
         const val MARGIN = 1f
         const val LIMIT_X = 50f - MARGIN
         const val LIMIT_Y = 25f - MARGIN
+        const val COS_45 = 0.70710677f
     }
 
 }

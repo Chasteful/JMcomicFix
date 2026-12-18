@@ -19,7 +19,9 @@
 package net.ccbluex.liquidbounce.features.module.modules.misc.nameprotect
 
 import net.ccbluex.liquidbounce.config.types.group.ToggleableValueGroup
+import net.ccbluex.liquidbounce.event.EventManager
 import net.ccbluex.liquidbounce.event.events.GameTickEvent
+import net.ccbluex.liquidbounce.event.events.NameProtectEvent
 import net.ccbluex.liquidbounce.event.handler
 import net.ccbluex.liquidbounce.features.misc.FriendManager
 import net.ccbluex.liquidbounce.features.module.ClientModule
@@ -31,6 +33,7 @@ import net.ccbluex.liquidbounce.render.engine.type.Color4b
 import net.ccbluex.liquidbounce.utils.client.bypassesNameProtection
 import net.ccbluex.liquidbounce.utils.collection.Pools
 import net.ccbluex.liquidbounce.utils.text.codePointsToString
+import net.ccbluex.liquidbounce.utils.text.toText
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.Style
 import net.minecraft.util.FormattedCharSequence
@@ -46,6 +49,11 @@ import net.minecraft.util.StringDecomposer
 object ModuleNameProtect : ClientModule("NameProtect", ModuleCategories.MISC) {
 
     private val replacement by text("Replacement", "You")
+
+    @Suppress("unused")
+    private val applyGarbled by boolean("Garbled", false).onChanged { state ->
+        EventManager.callEvent(NameProtectEvent(state))
+    }
 
     private val colorMode = choices<GenericColorMode<Unit>>(
         "ColorMode",
@@ -125,11 +133,14 @@ object ModuleNameProtect : ClientModule("NameProtect", ModuleCategories.MISC) {
             else -> applyReplacements(original, replacementMappings.findReplacements(original))
         }
 
+
+    fun replace(component: Component): Component =
+        component.sanitizeForeignInput().toText()
+
     private fun applyReplacements(original: String, replacements: Replacements): String {
         if (replacements.isEmpty()) {
             return original
         }
-
         return Pools.buildStringPooled {
             var currReplacementIndex = 0
             var currentIndex = 0

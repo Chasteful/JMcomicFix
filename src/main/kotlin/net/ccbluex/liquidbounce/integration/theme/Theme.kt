@@ -133,6 +133,9 @@ class Theme private constructor(
     val colors: ValueGroup
         get() = requireNotNull(_colors) { "colors not loaded" }
 
+    fun color(name: String): Color4b? =
+        colors.inner.firstOrNull { it.name.equals(name, ignoreCase = true) }?.getValue() as? Color4b
+
     private suspend fun loadComponents() {
         val componentFactoryList = withContext(Dispatchers.Default) {
             metadata.components.map { name ->

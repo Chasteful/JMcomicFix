@@ -26,6 +26,7 @@ import net.ccbluex.liquidbounce.event.events.NotificationEvent
 import net.ccbluex.liquidbounce.features.addon.AddonApi
 import net.ccbluex.liquidbounce.features.module.ClientModule
 import net.ccbluex.liquidbounce.injection.mixins.minecraft.gui.MixinChatScreenAccessor
+import net.ccbluex.liquidbounce.integration.theme.ThemeManager
 import net.ccbluex.liquidbounce.interfaces.TextColorAddition
 import net.ccbluex.liquidbounce.render.engine.type.Color4b
 import net.ccbluex.liquidbounce.utils.text.RunnableClickEvent
@@ -42,14 +43,25 @@ import net.minecraft.network.chat.MutableComponent
 import net.minecraft.network.chat.Style
 import net.minecraft.network.chat.TextColor
 import java.io.File
+import kotlin.text.append
+import kotlin.text.ifEmpty
 
 // Chat formatting
-private val clientPrefix: Component = clientTag("LiquidBounce")
+private fun getClientPrefix(): Component = clientTag("JMcomicFix")
 
-internal fun clientTag(name: String): Component = "".asText()
-    .withStyle(ChatFormatting.RESET, ChatFormatting.GRAY)
-    .append(gradientText(name, Color4b.fromHex("#4677ff"), Color4b.fromHex("#24AA7F")))
-    .append(" ▸ ".asText().withStyle(ChatFormatting.RESET, ChatFormatting.GRAY))
+internal fun clientTag(name: String): Component {
+    val theme = ThemeManager.theme
+    return "".asText()
+        .withStyle(ChatFormatting.RESET, ChatFormatting.GRAY)
+        .append(
+            gradientText(
+                name,
+                theme?.color("Primary") ?: Color4b.LIQUID_BOUNCE,
+                theme?.color("Secondary") ?: Color4b.LIQUID_BOUNCE
+            )
+        )
+        .append(" ▸ ".asText().withStyle(ChatFormatting.RESET, ChatFormatting.GRAY))
+}
 
 @AddonApi
 fun regular(text: MutableComponent): MutableComponent = text.withStyle(ChatFormatting.GRAY)
@@ -209,7 +221,7 @@ data class MessageMetadata(
 }
 
 private fun Component.withClientPrefix(metadata: MessageMetadata): Component =
-    if (metadata.prefix) clientPrefix.copy().append(this) else this
+    if (metadata.prefix) getClientPrefix().copy().append(this) else this
 
 @AddonApi
 @JvmOverloads

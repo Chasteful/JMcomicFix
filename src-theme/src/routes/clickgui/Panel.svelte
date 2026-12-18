@@ -11,7 +11,8 @@
         maxPanelZIndex,
         scaleFactor,
         showGrid,
-        snappingEnabled
+        snappingEnabled,
+        panelLength
     } from "./clickgui_store";
     import {setItem} from "../../integration/persistent_storage";
 
@@ -252,6 +253,7 @@
             on:mousedown={stopRestoringScroll}
             on:transitionend={handleModulesTransitionEnd}
             bind:this={modulesElement}
+            style="--duration: 0.3s; {panelConfig.expanded ? `max-height: ${2 / $scaleFactor * $panelLength}vh` : ''}"
     >
         <div bind:this={contentElement}>
             <slot>
@@ -287,7 +289,7 @@
     cursor: grab;
 
     .category {
-      font-size: 14px;
+      font-size: var(--font-size);
       color: var(--clickgui-text-color);
       font-weight: 500;
     }

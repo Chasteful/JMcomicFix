@@ -27,6 +27,7 @@ import net.ccbluex.liquidbounce.features.misc.SelfDestruct;
 import net.ccbluex.liquidbounce.injection.mixins.minecraft.gui.MixinScreen;
 import net.ccbluex.liquidbounce.integration.interop.protocol.rest.v1.game.ConnectionDetails;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.TransferState;
@@ -41,6 +42,9 @@ import org.spongepowered.asm.mixin.injection.Constant;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyConstant;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+import static net.ccbluex.liquidbounce.additions.ConnectScreenAdditionKt.getConnectionDetails;
 
 @Mixin(ConnectScreen.class)
 public abstract class MixinConnectScreen extends MixinScreen implements ConnectScreenAddition {
@@ -57,6 +61,11 @@ public abstract class MixinConnectScreen extends MixinScreen implements ConnectS
 
     @Unique
     private volatile @Nullable ConnectionDetails connectionDetails = null;
+
+    @Inject(method = "shouldCloseOnEsc", at = @At("HEAD"), cancellable = true)
+    private void onShouldCloseOnEsc(CallbackInfoReturnable<Boolean> cir) {
+        cir.setReturnValue(true);
+    }
 
     @Inject(method = "connect(Lnet/minecraft/client/Minecraft;Lnet/minecraft/client/multiplayer/resolver/ServerAddress;Lnet/minecraft/client/multiplayer/ServerData;Lnet/minecraft/client/multiplayer/TransferState;)V", at = @At("HEAD"), cancellable = true)
     private void injectConnect(Minecraft client, ServerAddress address, ServerData info, TransferState cookieStorage, CallbackInfo ci) {

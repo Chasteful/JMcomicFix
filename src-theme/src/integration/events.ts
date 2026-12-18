@@ -22,6 +22,8 @@ export interface EventMap {
     socketReady: void;
 
     themeColorChange: ThemeColorChangeEvent;
+    hudValueChange:HudValueChangeEvent;
+    nameProtectValueChange: NameProtectEvent;
     clickGuiScaleChange: ClickGuiScaleChangeEvent;
     clickGuiValueChange: ClickGuiValueChangeEvent;
     spaceSeperatedNamesChange: SpaceSeperatedNamesChangeEvent;
@@ -75,6 +77,12 @@ export interface EventMap {
     chatReceive: ChatReceiveEvent;
     disconnect: void;
     connectionDetails: ConnectionDetailsEvent;
+    progress: ProgressEvent;
+    keyBindingCPS:KeyBindingCPSEvent;
+    overlayTitle: OverlayTitleEvent;
+    overlayPlayList: OverlayPlayListEvent;
+    overlayChatMessage: OverlayChatEvent;
+    overlayDisconnection: OverlayDisconnectionEvent;
     overlayMessage: OverlayMessageEvent;
 
     //PlayerEvents.kt
@@ -83,12 +91,21 @@ export interface EventMap {
 
 export interface ThemeColorChangeEvent {
     themeId: string;
-    name: "Accent" | "Tint";
+    name: string;
     value: number;
 }
 
 export interface ClickGuiValueChangeEvent {
     configurable: ConfigurableSetting;
+}
+
+export interface HudValueChangeEvent{
+    configurable: ConfigurableSetting;
+}
+
+
+export interface NameProtectEvent {
+    value: boolean;
 }
 
 export interface ModuleToggleEvent {
@@ -146,7 +163,7 @@ export interface OverlayMessageEvent {
     tinted: boolean;
 }
 
-export type NotificationSeverity = "INFO" | "SUCCESS" | "ERROR" | "ENABLED" | "DISABLED";
+export type NotificationSeverity = "INFO" | "SUCCESS" | "ERROR" | "ENABLED" | "DISABLED" | "BLINK" | "BLINKED" | "BLINKING";
 
 export interface NotificationEvent {
     title: string;
@@ -154,13 +171,26 @@ export interface NotificationEvent {
     severity: NotificationSeverity;
 }
 
+export interface ProgressEvent {
+    title: string;
+    progress: number;
+    maxProgress: number;
+    timeRemaining: number;
+}
+
 export interface KeyEvent {
     key: MinecraftKey;
     action: number;
 }
 
+export interface KeyBindingCPSEvent {
+    key: string;
+    cps: number;
+}
+
 export interface TargetChangeEvent {
     target: PlayerData | null;
+    distant:number;
 }
 
 export interface BlockCountChangeEvent {
@@ -207,6 +237,7 @@ export interface PlayerInventory {
     main: ItemStack[];
     crafting: ItemStack[];
     enderChest: ItemStack[];
+    openChest: ItemStack[];
 }
 
 export interface ProxyCheckResultEvent {
@@ -307,4 +338,37 @@ export interface ClosedCaptionEntry {
 export interface VirtualScreenEvent {
     type: string;
     action: "open" | "close";
+}
+
+export interface OverlayTitleEvent {
+    title: TextComponent | string;
+    subtitle: TextComponent | string;
+}
+
+export interface PlayerEntry {
+    name: TextComponent | string;
+    uuid: string;
+    latency: TextComponent | string;
+    isFriend: boolean;
+    isStaff: boolean;
+    isSelf: boolean;
+}
+
+export interface OverlayPlayListEvent {
+    header: TextComponent | string;
+    footer: TextComponent | string;
+    players: PlayerEntry[];
+
+}
+
+export interface OverlayChatEvent {
+    content: TextComponent | string,
+    timestamp: number;
+    isSystem: Boolean;
+    fadeTimeout?: number;
+}
+
+export interface OverlayDisconnectionEvent  {
+    parent: "title" | "menu" | "custom";
+    info: TextComponent | string;
 }

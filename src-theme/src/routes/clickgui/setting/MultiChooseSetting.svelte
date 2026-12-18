@@ -109,7 +109,7 @@
 
   .title {
     color: var(--clickgui-text-color);
-    font-size: 12px;
+    font-size: calc(var(--font-size) - 2px);
     font-weight: 600;
   }
 
@@ -141,7 +141,7 @@
   .amount {
     letter-spacing: 1px;
     font-weight: 500;
-    font-size: 12px;
+    font-size: calc(var(--font-size) - 2px);
     font-family: monospace;
   }
 
@@ -160,7 +160,10 @@
     border-left: solid 2px var(--clickgui-setting-group-border-color);
     color: var(--clickgui-text-color);
     padding: 7px 7px;
-    font-size: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    font-size: calc(var(--font-size) - 2px);
 
     :global(.sortable) {
       display: flex;

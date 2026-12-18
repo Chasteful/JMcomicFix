@@ -66,7 +66,7 @@
   .name {
     flex: 1;
     min-width: 0;
-    font-size: 12px;
+    font-size: calc(var(--font-size) - 2px);
     color: var(--clickgui-text-color);
     text-overflow: ellipsis;
     white-space: nowrap;

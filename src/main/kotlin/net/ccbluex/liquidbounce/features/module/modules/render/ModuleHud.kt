@@ -25,6 +25,7 @@ import net.ccbluex.liquidbounce.event.EventManager
 import net.ccbluex.liquidbounce.event.events.BrowserReadyEvent
 import net.ccbluex.liquidbounce.event.events.DisconnectEvent
 import net.ccbluex.liquidbounce.event.events.GameTickEvent
+import net.ccbluex.liquidbounce.event.events.HudValueChangeEvent
 import net.ccbluex.liquidbounce.event.events.ScreenEvent
 import net.ccbluex.liquidbounce.event.events.SpaceSeperatedNamesChangeEvent
 import net.ccbluex.liquidbounce.event.handler
@@ -39,6 +40,7 @@ import net.ccbluex.liquidbounce.integration.screen.impl.CustomStandaloneMinecraf
 import net.ccbluex.liquidbounce.integration.screen.impl.CustomOverlay
 import net.ccbluex.liquidbounce.integration.theme.ThemeManager
 import net.ccbluex.liquidbounce.integration.theme.component.components.minimap.MinimapHudComponent
+import net.ccbluex.liquidbounce.utils.client.chat
 import net.ccbluex.liquidbounce.utils.client.inGame
 import net.minecraft.client.gui.screens.DisconnectedScreen
 import net.minecraft.client.gui.screens.LevelLoadingScreen
@@ -128,6 +130,29 @@ object ModuleHud : ClientModule("HUD", ModuleCategories.RENDER, state = true, hi
         EventManager.callEvent(SpaceSeperatedNamesChangeEvent(state))
         state
     }
+
+    class Customization : ValueGroup( "Customization") {
+        val hudScaleFactor by float("ScaleFactor", 0.8f, 0.5f..2f).onChanged {
+            EventManager.callEvent(HudValueChangeEvent(ModuleHud))
+        }
+        val borderRadius by int("BorderRadius", 12, 1..24).onChanged {
+            EventManager.callEvent(HudValueChangeEvent(ModuleHud))
+        }
+        val shadowStrength by int("ShadowStrength", 16, 0..32).onChanged { state ->
+            EventManager.callEvent(HudValueChangeEvent(ModuleHud))
+        }
+        val clientName by text("ClientName", "").onChanged {
+            EventManager.callEvent(HudValueChangeEvent(ModuleHud))
+        }
+        val scoreboardIP by text("ScoreboardIP", "").onChanged {
+            EventManager.callEvent(HudValueChangeEvent(ModuleHud))
+        }
+    }
+
+    private val customization = tree(Customization())
+
+    val clientName: String
+        get() = customization.clientName
 
     val isBlurEffectActive
         get() = Blur.enabled && !(isHudHidden && mc.gui.screen() == null)

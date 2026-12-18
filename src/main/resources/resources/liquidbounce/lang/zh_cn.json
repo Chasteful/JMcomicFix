@@ -429,6 +429,7 @@
   "liquidbounce.module.autoQueue.description": "在服务器上自动加入小游戏队列。",
   "liquidbounce.module.autoRespawn.description": "在死后自动重生。",
   "liquidbounce.module.autoRod.description": "自动在战斗中使用钓鱼竿。",
+  "liquidbounce.module.autoShield.description": "自动对向即将击中你的箭矢使用盾牌格挡.",
   "liquidbounce.module.autoShoot.description": "自动向目标投掷鸡蛋和雪球，或在射击游戏中射击。",
   "liquidbounce.module.autoShop.description": "自动在起床战争的商店中购买特定商品。",
   "liquidbounce.module.autoShop.messages.loadError": "无法加载配置",
@@ -747,5 +748,9 @@
   "liquidbounce.rotationSystem.angleSmooth.ai.fallback": "因此会回退到 %s 角度平滑。",
   "liquidbounce.teleport.teleported": "已传送到%s，%s，%s",
   "liquidbounce.unsupportedDeepLearning": "深度学习引擎尚未初始化。您的系统可能不受支持。",
-  "modmenu.descriptionTranslation.liquidbounce": "一个基于mixin注入的免费Minecraft作弊客户端。"
+  "modmenu.descriptionTranslation.liquidbounce": "一个基于mixin注入的免费Minecraft作弊客户端。",
+  "liquidbounce.module.capes.description": "仅你可见的自定义披风。",
+  "liquidbounce.module.killEffects.description": "在你击杀目标时显示一些效果。",
+  "liquidbounce.module.noBooks.description": "拦截并关闭服务器呈现的书本界面。",
+  "liquidbounce.module.sandevistan.description": "以目标实体的外形框架为原型，继承每一刻的肢体动作，沿运动轨迹依次渲染其残影。"
 }

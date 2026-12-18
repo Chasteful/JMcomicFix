@@ -6,7 +6,6 @@
     import {routeChangeStart} from "../../../integration/router";
 
     export let text: string;
-    export let color = "var(--tooltip-background-color)";
 
     let element: HTMLElement;
     let shown = false;
@@ -59,8 +58,8 @@
 
 <div bind:this={element}>
     {#if shown}
-        <div transition:fly={{ y: -8, duration: 140 }} class="tooltip"
-             style="background-color: {color}; left: {x}px; top: {y}px;" use:portal>{text}</div>
+        <div transition:fly="{{ y: -8, duration: 140 }}" class="tooltip"
+             style="left: {x}px; top: {y}px;" use:portal>{text}</div>
     {/if}
 </div>
 
@@ -68,6 +67,7 @@
 
   .tooltip {
     color: var(--tooltip-text-color);
+    background-color:transparent;;
     padding: 10px 15px;
     border-radius: 20px;
     font-size: 16px;

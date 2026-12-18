@@ -21,14 +21,15 @@
 {#if visible}
     <div class="modal-wrapper" transition:fade|global={{duration: 140}} use:portal>
         <div class="modal" in:fly|global={{duration: 180, y: -20}} out:fade|global={{duration: 120}}>
+           <div class="titlebar">
             <button class="button-modal-close" on:click={handleClick}>
                 <img src="img/menu/icon-close.svg" alt="close">
             </button>
-
+            </div>
             <div class="title">{title}</div>
 
             <div class="content">
-                <slot />
+                <slot/>
             </div>
         </div>
     </div>
@@ -42,70 +43,84 @@
     left: 0;
     width: 100vw;
     height: 100vh;
-    background-color: var(--menu-modal-backdrop-color);
+    background: rgba(255, 255, 255, 0.02);
     z-index: 999;
   }
 
   .modal {
-    background-color: var(--menu-modal-background-color);
+    background: rgba(255, 255, 255, 0.07);
+    border-radius: 16px;
+    backdrop-filter: blur(8px);
+    border: 1.5px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 10px 16px rgba(0, 0, 0, 0.15);
     min-width: 500px;
+    max-width: 90vw;
+    max-height: 90vh;
     position: fixed;
     left: 50%;
     top: 50%;
-    transform: translate(-50%, -50%);
-    padding: 40px;
+    transform: translate(-50%, -50%) scale(1);
+    padding: 20px;
     display: flex;
     flex-direction: column;
-    border-radius: 5px;
-    box-shadow: 0 0 10px var(--menu-modal-shadow-color);
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+
+  .titlebar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    background: transparent;
+    backdrop-filter: blur(6px);
+    color: #d0d0e0;
+    font-size: 16px;
+    font-weight: 500;
+    border-radius: 12px 12px 0 0;
+    cursor: move;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    box-sizing: border-box;
   }
 
   .title {
-    color: var(--menu-text-color);
-    font-size: 34px;
-    position: relative;
-    width: max-content;
-    align-self: center;
-    margin-bottom: 80px;
-
-    &::after {
-      content: "";
-      position: absolute;
-      display: block;
-      height: 8px;
-      width: calc(90%);
-      background-color: var(--menu-modal-title-accent-color);
-      bottom: -25px;
-      left: 50%;
-      transform: translateX(-50%);
-      border-radius: 10px;
-    }
-  }
-
-  .content {
-    display: flex;
-    flex-direction: column;
-    row-gap: 40px;
+    color: #e0e0f0;
+    font-size: 18px;
+    font-weight: 600;
   }
 
   .button-modal-close {
+    font-size: 18px;
+    color: #bbb;
+    background: none;
+    border: none;
+    cursor: pointer;
+    transition: color 0.2s ease-in-out;
+    display: flex;
     height: 40px;
     width: 40px;
-    display: flex;
     align-items: center;
     justify-content: center;
-    background-color: transparent;
-    border: solid 2px var(--menu-modal-close-border-color);
-    border-radius: 50%;
-    cursor: pointer;
-    top: 20px;
-    right: 20px;
-    position: fixed;
-    transition: ease background-color .2s;
 
     &:hover {
-      background-color: var(--menu-modal-close-hover-background-color);
+      color: #8ab4f8;
     }
+  }
+
+
+  .content {
+    margin-top: 52px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    color: #ddddf0;
+    font-size: 15px;
+    padding-right: 8px;
+    row-gap: 40px;
   }
 
   @media screen and (max-width: 1366px) {

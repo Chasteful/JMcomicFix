@@ -55,6 +55,7 @@ import net.ccbluex.liquidbounce.utils.render.route.RouteRenderer
 import net.ccbluex.liquidbounce.utils.render.route.RouteView
 import net.minecraft.util.Mth
 import net.minecraft.world.entity.LivingEntity
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon
 import net.minecraft.world.phys.Vec3
 import net.ccbluex.agent.math.Vec3 as AgentVec3
 
@@ -162,7 +163,7 @@ object ModuleTpAura : ClientModule("TpAura", ModuleCategories.COMBAT, disableOnQ
         } ?: return@handler
 
         val eyes = player.getEyePositionAt(feet)
-        val box = engagement.target.boundingBox
+        val box = attackBox(engagement.target)
         val rotation = raytraceBox(eyes, box, range = reach, wallsRange = 0.0)?.rotation
             ?: Rotation.lookingAt(box.center, eyes)
 
@@ -172,6 +173,9 @@ object ModuleTpAura : ClientModule("TpAura", ModuleCategories.COMBAT, disableOnQ
             provider = this@ModuleTpAura
         )
     }
+
+    private fun attackBox(target: LivingEntity) =
+        if (target is EnderDragon) target.head.boundingBox else target.boundingBox
 
     private fun engage() {
         if (ticks < restUntil || !trip.isAvailable) {
@@ -341,11 +345,11 @@ object ModuleTpAura : ClientModule("TpAura", ModuleCategories.COMBAT, disableOnQ
     }
 
     private fun isInReach(feet: Vec3, target: LivingEntity) =
-        target.boundingBox.distanceToSqr(player.getEyePositionAt(feet)) <= Mth.square(reach)
+        attackBox(target).distanceToSqr(player.getEyePositionAt(feet)) <= Mth.square(reach)
 
     /** Whether the rotation the server has hits [target] from [eyes]. */
     private fun isFacing(eyes: Vec3, target: LivingEntity): Boolean {
-        val box = target.boundingBox.inflate(target.pickRadius.toDouble())
+        val box = attackBox(target).inflate(target.pickRadius.toDouble())
         if (box.contains(eyes)) {
             return true
         }
@@ -357,7 +361,7 @@ object ModuleTpAura : ClientModule("TpAura", ModuleCategories.COMBAT, disableOnQ
 
     /** Standable positions around [target] that see it within reach, closest to [from] first. */
     private fun attackPositions(target: LivingEntity, from: AgentVec3) =
-        Terrain.live(world).reachPositions(target.boundingBox.toAgent(), reach - TARGET_MOVEMENT_MARGIN, from)
+        Terrain.live(world).reachPositions(attackBox(target).toAgent(), reach - TARGET_MOVEMENT_MARGIN, from)
 
     private const val REACH_MARGIN = 0.1
     private const val TARGET_MOVEMENT_MARGIN = 0.4

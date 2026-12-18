@@ -159,7 +159,12 @@ object CombatManager : EventListener {
             duringCombat = PAUSE_COMBAT
 
             if (entity is Player) {
-                EventManager.callEvent(TargetChangeEvent(PlayerData.fromPlayer(entity)))
+                EventManager.callEvent(
+                    TargetChangeEvent(
+                        PlayerData.fromPlayer(entity),
+                        player.distanceTo(entity)
+                    )
+                )
             }
         }
     }

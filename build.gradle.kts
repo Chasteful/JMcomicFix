@@ -384,6 +384,8 @@ tasks.register<NpmTask>("buildTheme") {
     dependsOn("npmInstallTheme")
     workingDir = file("src-theme")
     args.set(listOf("run", "build"))
+    val tempDir = temporaryDir
+    environment.putAll(mapOf("TEMP" to tempDir.absolutePath, "TMP" to tempDir.absolutePath))
 
     inputs.property("nodeVersion", nodeVersion)
     inputs.property("npmVersion", npmVersion)

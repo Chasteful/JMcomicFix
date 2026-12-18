@@ -36,15 +36,12 @@ import kotlin.math.sin
 /**
  * Draws frames of a [LottieAnimation] in the composition space set up by the current pose.
  *
- * Two layer names are hooks for the client: [PROGRESS] is stretched horizontally around its anchor by
- * the loading progress, and the anchor of [CONTENT] is where the client places its own text.
+ * The anchor of [CONTENT] is where the client places its own text.
  */
 class LottieRenderer(
     private val animation: LottieAnimation,
     private val textures: Map<String, TextureSetup>,
 ) {
-
-    var progress = 0f
 
     /** GUI position of the [CONTENT] layer's anchor after the last [render]; NaN without one. */
     val content = Vector2f(Float.NaN, Float.NaN)
@@ -83,17 +80,16 @@ class LottieRenderer(
             if (!layer.isVisibleAt(frame)) {
                 continue
             }
+            if (layer.name == PROGRESS || layer.name == TRACK) {
+                continue
+            }
 
             val layerAlpha = alpha * layer.transform.opacity(frame)
             if (layerAlpha <= MIN_ALPHA) {
                 continue
             }
 
-            if (layer.name == PROGRESS) {
-                drawLayer(graphics, layer, frame, layerAlpha, progress.coerceIn(0f, 1f))
-            } else {
-                drawLayer(graphics, layer, frame, layerAlpha, 1f)
-            }
+            drawLayer(graphics, layer, frame, layerAlpha)
         }
     }
 
@@ -123,14 +119,9 @@ class LottieRenderer(
         layer: LottieLayer,
         frame: Float,
         alpha: Float,
-        scaleX: Float,
     ) {
         graphics.pose().withPush {
             mul(layer.world)
-            if (scaleX != 1f) {
-                val anchorX = layer.transform.anchorX(frame)
-                translate(anchorX, 0f).scale(scaleX, 1f).translate(-anchorX, 0f)
-            }
 
             if (computeMaskBounds(layer, frame)) {
                 // Masks are rectangles here, so their bounds are the clip; a closed one hides the layer
@@ -264,6 +255,7 @@ class LottieRenderer(
 
     companion object {
         const val PROGRESS = "progress"
+        const val TRACK = "track"
         const val CONTENT = "content"
         private const val MIN_ALPHA = 0.002f
         private const val CORNER_SEGMENTS = 6

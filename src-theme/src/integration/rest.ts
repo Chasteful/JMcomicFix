@@ -4,7 +4,7 @@ import type {
     ModuleCategory,
     Alignment,
     Browser,
-    ClientInfo,
+    ClientInfo, ClientRelease,
     ClientUpdate,
     ClientUser,
     ConfigurableSetting,
@@ -786,6 +786,13 @@ export async function setComponentSettings(id: string, settings: ConfigurableSet
 export async function getClientInfo(): Promise<ClientInfo> {
     const response = await fetch(`${API_BASE}/client/info`);
     const data: ClientInfo = await response.json();
+
+    return data;
+}
+
+export async function getClientRelease(): Promise<ClientRelease> {
+    const response = await fetch(`${API_BASE}/client/release`);
+    const data: ClientRelease = await response.json();
 
     return data;
 }

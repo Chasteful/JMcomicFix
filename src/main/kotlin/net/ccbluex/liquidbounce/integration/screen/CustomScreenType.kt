@@ -25,6 +25,7 @@ import net.ccbluex.liquidbounce.integration.screen.impl.CustomSharedMinecraftScr
 import net.ccbluex.liquidbounce.integration.screen.impl.InternetExplorerScreen
 import net.ccbluex.liquidbounce.utils.client.mc
 import net.ccbluex.liquidbounce.utils.client.openVfpProtocolSelection
+import net.minecraft.client.gui.screens.ChatScreen
 import net.minecraft.client.gui.screens.ConnectScreen
 import net.minecraft.client.gui.screens.DisconnectedScreen
 import net.minecraft.client.gui.screens.PauseScreen
@@ -63,6 +64,11 @@ enum class CustomScreenType(
     ALT_MANAGER("altmanager"),
     PROXY_MANAGER("proxymanager"),
     BASIC_MENU("basicmenu"),
+    CHAT(
+        "chat",
+        recognizer = { it is ChatScreen }
+    ),
+
 
     TITLE(
         "title",

@@ -20,7 +20,10 @@
 
 package net.ccbluex.liquidbounce.features.module.modules.render
 
+import com.google.common.collect.ImmutableMultimap
 import com.mojang.authlib.GameProfile
+import com.mojang.authlib.properties.Property
+import com.mojang.authlib.properties.PropertyMap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.channels.BufferOverflow
@@ -32,7 +35,6 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import net.ccbluex.liquidbounce.LiquidBounce
 import net.ccbluex.liquidbounce.api.core.HttpClient
 import net.ccbluex.liquidbounce.api.core.ioScope
 import net.ccbluex.liquidbounce.api.core.renderScope
@@ -52,17 +54,17 @@ import net.ccbluex.liquidbounce.features.module.ModuleCategories
 import net.ccbluex.liquidbounce.utils.client.OkHttpUtils.asRequestBody
 import net.ccbluex.liquidbounce.utils.client.OkHttpUtils.toRequestBody
 import net.ccbluex.liquidbounce.utils.client.chat
-import net.ccbluex.liquidbounce.utils.render.readNativeImage
-import net.ccbluex.liquidbounce.utils.render.registerTexture
 import net.minecraft.client.multiplayer.PlayerInfo
 import net.minecraft.client.player.AbstractClientPlayer
-import net.minecraft.core.ClientAsset
 import net.minecraft.core.UUIDUtil
 import net.minecraft.world.entity.player.PlayerModelType
 import net.minecraft.world.entity.player.PlayerSkin
 import okhttp3.MultipartBody
 import retrofit2.HttpException
 import java.io.IOException
+import java.io.File
+import java.util.Base64
+import java.util.UUID
 import java.util.concurrent.CancellationException
 import java.util.function.Supplier
 import kotlin.time.Duration.Companion.seconds
@@ -126,7 +128,7 @@ object ModuleSkinChanger : ClientModule("SkinChanger", ModuleCategories.RENDER) 
         }
     }
 
-    private sealed class SkinProvider(name: String) : Mode(name) {
+    sealed class SkinProvider(name: String) : Mode(name) {
         final override val parent: ModeValueGroup<*>
             get() = mode
 
@@ -177,17 +179,19 @@ object ModuleSkinChanger : ClientModule("SkinChanger", ModuleCategories.RENDER) 
             }
         }
 
-        object LocalFile : SkinProvider("File"), ClientAsset.Texture {
+        object LocalFile : SkinProvider("File") {
             private val image = file("Image", supportedExtensions = ["png"])
 
             private val skinType by enumChoice("Model", ModelChoice.WIDE)
 
-            private val identifier = LiquidBounce.identifier("skin-changer-from-file")
+            override var skinTextures: Supplier<PlayerSkin>? = null
 
-            override fun id() = identifier
+            @JvmStatic
+            var currentSkinBytes: ByteArray? = null
+            @JvmStatic
+            var currentLocalFile: File? = null
 
-            override fun texturePath() = identifier
-
+            @Suppress("unused")
             private enum class ModelChoice(
                 override val tag: String,
                 val type: PlayerModelType,
@@ -196,27 +200,35 @@ object ModuleSkinChanger : ClientModule("SkinChanger", ModuleCategories.RENDER) 
                 WIDE("Default", PlayerModelType.WIDE),
             }
 
-            override val skinTextures = Supplier {
-                PlayerSkin(
-                    this, // body
-                    null, // cape
-                    null, // elytra
-                    skinType.type,
-                    false,
-                )
-            }
-
             init {
-                image.asStateFlow().filter { it.isFile && it.canRead() }.debounceUntilInGame { file ->
-                    // New texture will replace the old one
-                    val nativeImage = withContext(Dispatchers.IO) {
-                        file.readNativeImage()
-                    }
+                image.asStateFlow().filter { it.isFile && it.canRead()}.debounceUntilInGame { file ->
+                    currentLocalFile = file
+                    currentSkinBytes = file.readBytes()
 
+                    val model = if (skinType.type == PlayerModelType.SLIM) "slim" else "default"
+                    val texturesJson = """
+                {
+                  "textures": {
+                    "SKIN": {
+                      "url": "https://textures.minecraft.net/texture/lb_local_skin",
+                      "metadata": { "model": "$model" }
+                    }
+                  }
+                }
+            """.trimIndent()
+
+                    val encoded = Base64.getEncoder().encodeToString(texturesJson.toByteArray(Charsets.UTF_8))
+                    val property = Property("textures", encoded)
+                    val uuid = mc.player?.uuid ?: UUID.randomUUID()
+                    val name = mc.player?.name?.string ?: "SkinChanger"
+                    val builder = ImmutableMultimap.builder<String, Property>()
+                    builder.put("textures", property)
+                    val propertyMap = PropertyMap(builder.build())
+
+                    val profile = GameProfile(uuid, name, propertyMap)
                     withContext(Dispatchers.Main) {
-                        nativeImage.registerTexture(identifier)
+                        skinTextures = PlayerInfo.createSkinLookup(profile)
                     }
-
                     triggerUpload()
                 }
             }

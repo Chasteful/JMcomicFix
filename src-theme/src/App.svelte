@@ -14,7 +14,7 @@
     import ProxyManager from "./routes/menu/proxymanager/ProxyManager.svelte";
     import None from "./routes/none/None.svelte";
     import Disconnected from "./routes/menu/disconnected/Disconnected.svelte";
-    import Connecting from "./routes/menu/connecting/Connecting.svelte";
+    import ConnectionScreen from "./routes/menu/connecting/ConnectionScreen.svelte";
     import BasicMenu from "./routes/menu/basicmenu/BasicMenu.svelte";
     import Browser from "./routes/browser/Browser.svelte";
     import TabbedClickGui from "./routes/clickgui/TabbedClickGui.svelte";
@@ -23,6 +23,7 @@
     import Menu from "./routes/menu/common/Menu.svelte";
     import MenuContent from "./routes/menu/common/MenuContent.svelte";
     import {push} from "./integration/router";
+    import {updateThemeColor, updateThemeColors} from "./theme/theme_manager";
 
     const menuRoutes = {
         "/title": Title,
@@ -37,7 +38,7 @@
         "/hud": Hud,
         "/inventory": Inventory,
         "/none": None,
-        "/connecting": Connecting,
+        "/connecting": ConnectionScreen,
         "/disconnected": Disconnected,
         "/basicmenu": BasicMenu,
         "/browser": Browser
@@ -72,8 +73,13 @@
         return `color-mix(in srgb, ${leftColor} ${100 - strength}%, ${rightColor})`;
     }
 
-    function applyAccentColor(color: number) {
-        setThemeColor("accent-color", themeColorToHex(color));
+    function applyColors(colors: Record<string, number>) {
+        for (const [name, value] of Object.entries(colors)) {
+            setThemeColor(
+                `${name.toLowerCase()}-color`,
+                themeColorToHex(value)
+            );
+        }
     }
 
     function applyTintColor(defaultSurfaceColor: string, color: number) {
@@ -86,7 +92,8 @@
 
         let theme = await getTheme(metadata.id);
 
-        applyAccentColor(theme.colors.accent);
+        applyColors(theme.colors);
+        updateThemeColors(theme.colors);
         applyTintColor(defaultSurfaceColor, theme.colors.tint);
 
         await insertPersistentData();
@@ -96,14 +103,13 @@
                 return;
             }
 
-            switch (event.name) {
-                case "Accent":
-                    applyAccentColor(event.value);
-                    break;
-                case "Tint":
-                    applyTintColor(defaultSurfaceColor, event.value);
-                    break;
-            }
+            const name = event.name.toLowerCase();
+
+            setThemeColor(
+                `${name}-color`,
+                themeColorToHex(event.value)
+            );
+            updateThemeColor(event.name, event.value);
         });
 
         if (isStatic) {

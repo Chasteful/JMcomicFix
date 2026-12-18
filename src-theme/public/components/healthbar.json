@@ -1,0 +1,36 @@
+{
+  "name": "HealthBar",
+  "description":"Only replaces the vanilla health bar.",
+  "enabled": true,
+  "singleton": true,
+  "alignment": {
+    "horizontalAlignment": "CenterTranslated",
+    "horizontalOffset": 0,
+    "verticalAlignment": "Bottom",
+    "verticalOffset": 30
+  },
+  "values": [
+    {
+      "type": "FLOAT",
+      "name": "Scale",
+      "value": 0.85,
+      "range": {
+        "min": 0.5,
+        "max": 2.0
+      }
+    },
+    {
+      "type": "CHOOSE",
+      "name": "Mode",
+      "value": "Genshin",
+      "choices": [
+        "Genshin"
+      ]
+    }
+  ],
+  "tweaks": [
+    "DISABLE_STATUS_BAR",
+    "DISABLE_EXP_NUMBER"
+  ]
+}
+

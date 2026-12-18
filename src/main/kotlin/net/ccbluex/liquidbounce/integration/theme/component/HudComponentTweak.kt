@@ -36,16 +36,20 @@ enum class HudComponentTweak(override val tag: String) : Tagged {
      *   items in the overlay or via component
      */
     TWEAK_HOTBAR("tweakHotbar"),
-
+    DISABLE_ITEM_ICONS("disableItemIcons"),
     DISABLE_CROSSHAIR("disableCrosshair"),
     DISABLE_SCOREBOARD("disableScoreboard"),
     DISABLE_STATUS_BAR("disableStatusBar"),
     DISABLE_EXP_BAR("disableExpBar"),
+    DISABLE_EXP_NUMBER("disableExpNumber"),
     DISABLE_HELD_ITEM_TOOL_TIP("disableHeldItemToolTip"),
     DISABLE_OVERLAY_MESSAGE("disableOverlayMessage"),
     DISABLE_STATUS_EFFECT_OVERLAY("disableStatusEffectOverlay"),
     DISABLE_LOCATOR_BAR("disableLocatorBar"),
-    DISABLE_SUBTITLE_OVERLAY("disableSubtitleOverlay");
-
+    DISABLE_SUBTITLE_OVERLAY("disableSubtitleOverlay"),
+    DISABLE_CHAT_HUD("disableChat"),
+    DISABLE_PLAYER_LIST_HUD("disablePlayerListHud"),
+    DISABLE_ALL_GAME_HUD("disableAllGameHud"),
+    DISABLE_TITLE("disableTitle");
 
 }

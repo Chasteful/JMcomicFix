@@ -63,6 +63,7 @@ private fun Route.getClientInfo() = get("/info") {
     })
 }
 
+
 // GET /api/v1/client/update
 @Suppress("ReturnCount")
 private fun Route.getUpdateInfo() = get("/update") {

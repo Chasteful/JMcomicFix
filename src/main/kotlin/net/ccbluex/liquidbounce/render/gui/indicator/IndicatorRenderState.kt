@@ -62,6 +62,24 @@ interface IndicatorRenderState {
     val edgeInset: Float get() = 0.0F
 
     /**
+     * How far the arrow is drawn towards [pos] from where it was on the previous frame, `1` to follow it exactly.
+     * Below `1` the arrow glides between frames instead of jumping with the target. The indicator carries its own
+     * key when [smoothed] is true, so keep that stable for as long as the target is the same one.
+     */
+    val smoothingFactor: Float get() = 1.0F
+
+    /**
+     * Whether the arrow is smoothed from frame to frame. Set it only while the target is actually drawn, or the
+     * arrow catches up from where it was last seen when the target returns.
+     */
+    val smoothed: Boolean get() = false
+
+    /**
+     * Identifies the target for smoothing, as an alternative to the render state itself.
+     */
+    val smoothingKey: Any? get() = null
+
+    /**
      * Extent of the tag in the space [extractTag] draws in, i.e. relative to the point the pose is translated to.
      *
      * It is measured before the tag is drawn, so the renderer can keep the whole tag on screen instead of only the

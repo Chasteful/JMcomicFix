@@ -135,6 +135,9 @@ object ModuleRadar : ClientModule("Radar", ModuleCategories.RENDER, aliases = li
         yAxis = "Alpha" axis 0f..1f,
     )
 
+    private val smooth by boolean("Smooth",true)
+    private val smoothingFactor by float("SmoothingFactor", 0.1f, 0.05f..1f)
+
     private val customTargets = tree(CustomTargets(this, GlobalSettingsTarget.visual))
 
     private class RadarIndicatorState(
@@ -144,8 +147,15 @@ object ModuleRadar : ClientModule("Radar", ModuleCategories.RENDER, aliases = li
         override val indicatorColor: Color4b,
         override val visibleAt: Collection<IndicatorVisibility>,
         override val edgeInset: Float,
+        override val smoothingFactor: Float,
         private val entity: Entity,
     ) : IndicatorRenderState {
+
+        override val smoothed: Boolean
+            get() = smooth
+
+        override val smoothingKey: Any
+            get() = entity
 
         /**
          * `{head} {name}` on a single line, centred on the origin.
@@ -214,6 +224,7 @@ object ModuleRadar : ClientModule("Radar", ModuleCategories.RENDER, aliases = li
                 indicatorColor = colorMode.getColor(entity).alpha(alpha),
                 visibleAt = show,
                 edgeInset = edgeInset,
+                smoothingFactor = smoothingFactor,
                 entity = entity,
             ))
         }

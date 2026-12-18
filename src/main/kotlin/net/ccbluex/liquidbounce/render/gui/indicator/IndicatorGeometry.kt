@@ -19,10 +19,36 @@
 
 package net.ccbluex.liquidbounce.render.gui.indicator
 
+import net.minecraft.util.Mth
 import org.joml.Vector2f
 import kotlin.math.abs
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.sin
 
 internal object IndicatorGeometry {
+
+    /**
+     * The point [anchor] after one smoothing step towards [target], both as offsets from the frame's centre.
+     *
+     * Each point is read as an angle and a distance from the centre, both of which [smoothingFactor] then moves
+     * towards the target's. The direction turns the short way around even when a target passes behind the camera and
+     * its offset flips so that one of the two is behind it: the jump in direction is a full turn either way, which is
+     * no turn at all.
+     */
+    fun smooth(anchor: Vector2f, target: Vector2f, smoothingFactor: Float): Vector2f {
+        val anchorAngle = atan2(anchor.y, anchor.x)
+        val targetAngle = atan2(target.y, target.x)
+
+        val angle = Mth.rotLerp(smoothingFactor, anchorAngle, targetAngle)
+        val radius = Mth.lerp(smoothingFactor, anchor.length(), target.length())
+
+        return if (radius.isFinite()) {
+            anchor.set(cos(angle) * radius, sin(angle) * radius)
+        } else {
+            anchor.set(target)
+        }
+    }
 
     /**
      * Where the ray from the center of a [halfWidth] x [halfHeight] rectangle, which keeps [margin] free, leaves it

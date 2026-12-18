@@ -535,6 +535,7 @@
   "liquidbounce.module.autoQueue.description": "Automatically enters mini game queues on servers.",
   "liquidbounce.module.autoRespawn.description": "Automatically respawns you after dying.",
   "liquidbounce.module.autoRod.description": "Automatically uses fishing rod for combat.",
+  "liquidbounce.module.autoShield.description": "Automatically blocks incoming projectiles with a shield.",
   "liquidbounce.module.autoShoot.description": "Automatically throws eggs and snowballs at your targets or shoots in QuakeCraft.",
   "liquidbounce.module.autoShop.description": "Automatically buys specific items in a BedWars shop.",
   "liquidbounce.module.autoShop.messages.loadError": "Cannot load the config",
@@ -869,5 +870,9 @@
   "liquidbounce.splash.moreTasks": "+%s more",
   "liquidbounce.teleport.teleported": "Teleported to %s, %s, %s",
   "liquidbounce.unsupportedDeepLearning": "The AI engine has not been initialized. Your system might not be supported.",
-  "modmenu.descriptionTranslation.liquidbounce": "A free mixin-based injection hacked-client for Minecraft."
+  "modmenu.descriptionTranslation.liquidbounce": "A free mixin-based injection hacked-client for Minecraft.",
+  "liquidbounce.module.capes.description": "Display a cape visible only to you.",
+  "liquidbounce.module.killEffects.description": "Show an effect when you kill a target.",
+  "liquidbounce.module.noBooks.description": "Intercept and close book GUIs opened by the server.",
+  "liquidbounce.module.sandevistan.description": "Using the target object's outline as a model, inherit the body movements from that moment, and follow the motion path to sequentially render its afterimages."
 }
