@@ -139,8 +139,8 @@ class SplashLiquid(
     }
 
     private companion object {
-        const val WIDTH = 320
-        const val HEIGHT = 180
+        const val WIDTH = 854
+        const val HEIGHT = 480
     }
 
 }
