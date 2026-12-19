@@ -27,7 +27,7 @@
 
 <div class="menu">
     {#if ready}
-        <div transition:fly|global={{duration: 180, y: -20}}>
+        <div in:fly|global={{duration: 700, y: -1000}}>
             <Header showAccount={showAccount}
                     showHeader={showHeader}
             />
