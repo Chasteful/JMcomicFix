@@ -9,15 +9,11 @@ import net.ccbluex.liquidbounce.utils.client.mc
 import net.ccbluex.liquidbounce.utils.combat.shouldBeAttacked
 import net.minecraft.network.protocol.game.ClientboundEntityEventPacket
 import net.minecraft.network.protocol.game.ClientboundRespawnPacket
-import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket
 import net.minecraft.network.protocol.game.ClientboundSetObjectivePacket
 import net.minecraft.network.protocol.game.ClientboundSetScorePacket
-import net.minecraft.network.protocol.game.ClientboundSoundPacket
 import net.minecraft.world.entity.EntityTypes
 import net.minecraft.world.entity.LivingEntity
 import java.util.concurrent.ConcurrentHashMap
-import kotlin.math.abs
-import kotlin.math.sqrt
 
 object KilledTarget : EventListener {
     private val attackedEntities = ConcurrentHashMap<LivingEntity, AttackData>()
@@ -90,7 +86,7 @@ object KilledTarget : EventListener {
 
         if (isInLobby) return@handler
 
-        if (entity == mc.player || !entity.isAlive || entity.type != EntityTypes.PLAYER || !entity.shouldBeAttacked()) {
+        if (!entity.isAlive || !entity.shouldBeAttacked()) {
             return@handler
         }
 

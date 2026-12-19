@@ -7,9 +7,9 @@ import net.ccbluex.liquidbounce.features.module.ClientModule
 import net.ccbluex.liquidbounce.features.module.ModuleCategories
 import net.ccbluex.liquidbounce.render.engine.type.Color4b
 import net.ccbluex.liquidbounce.utils.session.KilledTarget
+import net.ccbluex.liquidbounce.utils.world.nextLocalEntityId
 import net.minecraft.client.resources.sounds.SimpleSoundInstance
 import net.minecraft.core.particles.DustColorTransitionOptions
-import net.minecraft.core.particles.ParticleOptions
 import net.minecraft.core.particles.ParticleTypes
 import net.minecraft.core.particles.ShriekParticleOption
 import net.minecraft.sounds.SoundEvents
@@ -27,7 +27,8 @@ import kotlin.math.sqrt
 object ModuleKillEffects : ClientModule("KillEffects", ModuleCategories.RENDER) {
     private val effects by multiEnumChoice(
         "Effects",
-        Effect.BLOOD,
+        Effect.LIGHTNING,
+        Effect.TOTEM,
         canBeNone = false
     )
     private val volume by float("Volume", 1f, 0f..1f)
@@ -39,13 +40,9 @@ object ModuleKillEffects : ClientModule("KillEffects", ModuleCategories.RENDER) 
         val now = System.currentTimeMillis()
 
         KilledTarget.getKilledEntitiesForRender().forEach { entity ->
-            if (entity == mc.player) return@forEach
-
-            if (entity.type == EntityTypes.PLAYER) {
-                if (!renderEntities.containsKey(entity)) {
-                    renderEntities[entity] = now
-                    onKillEffect(entity)
-                }
+            if (!renderEntities.containsKey(entity)) {
+                renderEntities[entity] = now
+                onKillEffect(entity)
             }
         }
 
@@ -68,6 +65,7 @@ object ModuleKillEffects : ClientModule("KillEffects", ModuleCategories.RENDER) 
             val bolt = LightningBolt(EntityTypes.LIGHTNING_BOLT, world)
             bolt.setPos(pos.x,pos.y,pos.z)
             bolt.setVisualOnly(true)
+            bolt.id = world.nextLocalEntityId()
             world.addEntity(bolt)
 
             mc.soundManager.play(
@@ -274,14 +272,6 @@ object ModuleKillEffects : ClientModule("KillEffects", ModuleCategories.RENDER) 
             }
         }
 
-        if (Effect.FLASH in effects) {
-            world.addParticle(
-                ParticleTypes.FLASH as ParticleOptions,
-                x, y + 1.0, z,
-                0.0, 0.0, 0.0
-            )
-        }
-
         if (Effect.SHRIEK in effects) {
             val effect = ShriekParticleOption(0)
             val player = mc.player ?: return
@@ -356,21 +346,20 @@ object ModuleKillEffects : ClientModule("KillEffects", ModuleCategories.RENDER) 
         }
     }
     enum class Effect(override val tag: String) : Tagged {
-        BLOOD("Blood"),
-        LIGHTNING("Lightning"),
-        EXPLOSION("Explosion"),
-        FIREWORK("Firework"),
         SOUL("Soul"),
-        SMOKE("SmokeCloud"),
-        FREEZE("Freeze"),
-        PORTAL("Portal"),
-        WITCH("WitchMagic"),
+        BLOOD("Blood"),
         TOTEM("Totem"),
         SCULK("Sculk"),
-        FLASH("Flash"),
+        FREEZE("Freeze"),
         SHRIEK("Shriek"),
-        COLORBURST("Colorburst"),
+        PORTAL("Portal"),
+        SMOKE("SmokeCloud"),
+        WITCH("WitchMagic"),
+        FIREWORK("Firework"),
         LAVA_SPARK("Bonfire"),
+        LIGHTNING("Lightning"),
+        EXPLOSION("Explosion"),
+        COLORBURST("Colorburst"),
         GLASS_SHATTER("GlassShatter"),
         SNOWBALL_BURST("SnowballBurst")
     }
