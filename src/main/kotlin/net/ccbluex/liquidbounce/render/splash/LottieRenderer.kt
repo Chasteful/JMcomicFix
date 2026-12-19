@@ -41,11 +41,15 @@ import kotlin.math.sin
 class LottieRenderer(
     private val animation: LottieAnimation,
     private val textures: Map<String, TextureSetup>,
-) {
+    accent: Int,
+) : AutoCloseable {
+
+    private var progress = 0f
 
     /** GUI position of the [CONTENT] layer's anchor after the last [render]; NaN without one. */
     val content = Vector2f(Float.NaN, Float.NaN)
 
+    private val progressBar = SplashProgressBar(animation.width, animation.height, accent)
     private val images = animation.images.associateBy(LottieImage::id)
     private val local = Matrix3x2f()
     private val shape = Matrix3x2f()
@@ -53,11 +57,16 @@ class LottieRenderer(
     private val maskBounds = Vector4f()
     private val polygon = FloatArray(maxOf(4 * (CORNER_SEGMENTS + 1), ELLIPSE_SEGMENTS + 1) * 2)
     private var stamp = 0
+    private var elapsed = 0f
 
-    fun render(graphics: GuiGraphicsExtractor, frame: Float, alpha: Float) {
+    fun render(graphics: GuiGraphicsExtractor, frame: Float, progress: Float, elapsed: Float, alpha: Float) {
+        this.progress = progress
+        this.elapsed = elapsed
         content.set(Float.NaN, Float.NaN)
         renderComposition(graphics, animation.layers, frame, alpha)
     }
+
+    override fun close() = progressBar.close()
 
     private fun renderComposition(
         graphics: GuiGraphicsExtractor,
@@ -80,7 +89,7 @@ class LottieRenderer(
             if (!layer.isVisibleAt(frame)) {
                 continue
             }
-            if (layer.name == PROGRESS || layer.name == TRACK) {
+            if (layer.name == TRACK) {
                 continue
             }
 
@@ -135,6 +144,10 @@ class LottieRenderer(
     }
 
     private fun drawContent(graphics: GuiGraphicsExtractor, layer: LottieLayer, frame: Float, alpha: Float) {
+        if (layer.name == PROGRESS) {
+            progressBar.draw(graphics, progress, elapsed, alpha)
+            return
+        }
         when (val content = layer.content) {
             is LottieContent.Image -> {
                 val image = images[content.imageId]
@@ -255,8 +268,8 @@ class LottieRenderer(
 
     companion object {
         const val PROGRESS = "progress"
-        const val TRACK = "track"
         const val CONTENT = "content"
+        const val TRACK = "track"
         private const val MIN_ALPHA = 0.002f
         private const val CORNER_SEGMENTS = 6
         private const val ELLIPSE_SEGMENTS = 48

@@ -647,10 +647,10 @@ object ClientRenderPipelines {
         withColorTargetState(ColorTargetState.DEFAULT)
     }
 
-    val SplashLiquid = newPipeline("splash/liquid") {
+    val SplashBackground = newPipeline("splash/background") {
         screenQuadSnippet()
-        withFragmentShader(ClientShaders.Fragment.SplashLiquid)
-        withUniformBuffer(ClientUniformDefine.SPLASH_LIQUID)
+        withFragmentShader(ClientShaders.Fragment.SplashBackground)
+        withUniformBuffer(ClientUniformDefine.SPLASH_BACKGROUND)
         withColorTargetState(ColorTargetState.DEFAULT)
         withDepthStencilState(optional())
     }

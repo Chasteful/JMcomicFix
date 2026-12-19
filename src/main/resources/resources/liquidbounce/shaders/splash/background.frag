@@ -4,7 +4,7 @@
 layout(location = 0) in vec2 texCoord;
 layout(location = 0) out vec4 fragColor;
 
-layout(std140) uniform SplashLiquidData {
+layout(std140) uniform SplashBackgroundData {
     float u_Time;
     float u_Aspect;
     vec4 u_Accent;

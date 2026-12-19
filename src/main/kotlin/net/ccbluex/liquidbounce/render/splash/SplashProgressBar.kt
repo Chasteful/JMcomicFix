@@ -43,6 +43,7 @@ import net.minecraft.client.gui.render.TextureSetup
 import net.minecraft.util.ARGB
 import net.minecraft.util.Util
 import java.util.concurrent.CompletableFuture
+import kotlin.use
 
 class SplashProgressBar(
     animationWidth: Float,

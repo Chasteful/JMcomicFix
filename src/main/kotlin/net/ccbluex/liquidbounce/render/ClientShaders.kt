@@ -179,7 +179,7 @@ sealed class ClientShaders(val type: ShaderType) : ShaderSource {
         val EffectAura = "effect/aura"("shaders/effect/styles/aura.frag")
 
         @JvmField
-        val SplashLiquid = "splash_liquid"("shaders/splash/liquid.frag")
+        val SplashBackground = "splash_background"("shaders/splash/background.frag")
 
         @JvmField
         val SplashProgress = "splash_progress"("shaders/splash/progress.frag")

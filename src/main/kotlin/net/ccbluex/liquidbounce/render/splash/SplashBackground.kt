@@ -50,17 +50,17 @@ import java.util.concurrent.CompletableFuture
  * A shader renders the liquid into a small offscreen texture, which a GUI quad then stretches over the
  * screen. The splash animation is drawn on top of it afterwards.
  */
-class SplashLiquid(
+class SplashBackground(
     private val background: Int,
     private val accent: Int,
 ) : AutoCloseable {
 
-    private val uniform = ClientUniformDefine.SPLASH_LIQUID.createSingleBuffer()
+    private val uniform = ClientUniformDefine.SPLASH_BACKGROUND.createSingleBuffer()
 
     private val compiledPipeline: CompletableFuture<CompiledRenderPipeline?> = compilePipeline()
 
     private val texture = gpuDevice.createTexture(
-        { "${LiquidBounce.CLIENT_NAME} Splash Liquid" },
+        { "${LiquidBounce.CLIENT_NAME} Splash background" },
         GpuTexture.USAGE_TEXTURE_BINDING or GpuTexture.USAGE_RENDER_ATTACHMENT,
         GpuFormat.RGBA8_UNORM,
         WIDTH,
@@ -76,12 +76,12 @@ class SplashLiquid(
     private var time = 0f
 
     /**
-     * Draws the liquid over the whole screen; [millis] advances the animation and [alpha] fades it out.
+     * Draws the background over the whole screen; [millis] advances the animation and [alpha] fades it out.
      */
     fun draw(graphics: GuiGraphicsExtractor, millis: Float, alpha: Float) {
         val pipeline = compiledPipeline.getNow(null) ?: return
         time += millis * 0.001f
-        renderLiquid(pipeline)
+        renderBackground(pipeline)
         graphics.drawTexQuad(
             textureSetup,
             x0 = 0f,
@@ -92,7 +92,7 @@ class SplashLiquid(
         )
     }
 
-    private fun renderLiquid(pipeline: CompiledRenderPipeline) {
+    private fun renderBackground(pipeline: CompiledRenderPipeline) {
         val window = mc.window
         uniform.writeStd140 {
             putFloat(time)
@@ -105,9 +105,9 @@ class SplashLiquid(
                 1f,
             )
         }
-        view.createRenderPass({ "${LiquidBounce.CLIENT_NAME} Splash Liquid" }).use { pass ->
+        view.createRenderPass({ "${LiquidBounce.CLIENT_NAME} Splash Background" }).use { pass ->
             pass.setPipeline(pipeline)
-            pass.setUniform(ClientUniformDefine.SPLASH_LIQUID.uboName, uniform)
+            pass.setUniform(ClientUniformDefine.SPLASH_BACKGROUND.uboName, uniform)
             pass.draw(3, 1, 0, 0)
         }
     }
@@ -122,25 +122,25 @@ class SplashLiquid(
     }
 
     private fun compilePipeline(): CompletableFuture<CompiledRenderPipeline?> {
-        val shaderId = ClientShaders.Fragment.SplashLiquid
+        val shaderId = ClientShaders.Fragment.SplashBackground
         val pipeline = RenderPipeline.Builder()
-            .withLocation(LiquidBounce.identifier("pipeline/splash-liquid-early"))
+            .withLocation(LiquidBounce.identifier("pipeline/splash-background-early"))
             .screenQuadSnippet()
             .withFragmentShader(shaderId)
-            .withUniformBuffer(ClientUniformDefine.SPLASH_LIQUID)
+            .withUniformBuffer(ClientUniformDefine.SPLASH_BACKGROUND)
             .withColorTargetState(ColorTargetState.DEFAULT)
             .withDepthStencilState(optional())
             .build()
         val source = LiteralShaderSource(
-            mapOf(shaderId to LiquidBounce.resourceToString("shaders/splash/liquid.frag"))
+            mapOf(shaderId to LiquidBounce.resourceToString("shaders/splash/background.frag"))
         )
         return gpuDevice.compilePipeline(pipeline, source, Util.backgroundExecutor())
             .thenApplyAsync({ it.finishCompile() }, mc)
     }
 
     private companion object {
-        const val WIDTH = 320
-        const val HEIGHT = 180
+        const val WIDTH = 854
+        const val HEIGHT = 480
     }
 
 }
