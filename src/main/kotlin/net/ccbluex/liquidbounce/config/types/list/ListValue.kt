@@ -251,7 +251,7 @@ class GroupedRegistryListValue<T : MutableCollection<GroupOrElement<G, E>>, G : 
         set(current) { }
     }
 
-    class Choice(group: ElementGroup) {
+    class Choice(val group: ElementGroup) {
         val value = group.key
         val name = group.tag
         val icon = group.icon

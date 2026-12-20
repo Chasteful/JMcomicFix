@@ -20,6 +20,8 @@ package net.ccbluex.liquidbounce.features.module.modules.render
 
 import com.mojang.blaze3d.platform.InputConstants
 import net.ccbluex.liquidbounce.LiquidBounce
+import net.ccbluex.liquidbounce.config.types.group.Mode
+import net.ccbluex.liquidbounce.config.types.group.ModeValueGroup
 import net.ccbluex.liquidbounce.config.types.group.ToggleableValueGroup
 import net.ccbluex.liquidbounce.event.EventManager
 import net.ccbluex.liquidbounce.event.events.BrowserReadyEvent
@@ -34,6 +36,7 @@ import net.ccbluex.liquidbounce.event.waitMillis
 import net.ccbluex.liquidbounce.features.addon.AddonApi
 import net.ccbluex.liquidbounce.features.module.ClientModule
 import net.ccbluex.liquidbounce.features.module.ModuleCategories
+import net.ccbluex.liquidbounce.features.module.modules.render.clickgui.ClickGuiNativeScreen
 import net.ccbluex.liquidbounce.integration.backend.BrowserBackendManager
 import net.ccbluex.liquidbounce.integration.interop.protocol.rest.v1.game.isTyping
 import net.ccbluex.liquidbounce.integration.screen.CustomScreenType
@@ -56,24 +59,44 @@ object ModuleClickGui :
 
     override val running get() = true
 
+    internal val modes = choices("Mode", Cef, arrayOf(Cef, Native)).apply { tagBy(this) }
+
+    internal val isNativeMode
+        get() = modes.activeMode == Native
+
+    object Cef : Mode("CEF") {
+        override val parent: ModeValueGroup<Mode>
+            get() = modes
+
+        @Suppress("UnusedPrivateProperty")
+        val useStandaloneScreen by boolean("Cache", true).onChanged {
+            mc.execute(::onEnabled)
+        }
+    }
+
+    object Native : Mode("Native") {
+        override val parent: ModeValueGroup<Mode>
+            get() = modes
+    }
+
     @Suppress("UnusedPrivateProperty")
-    private val scale by float("Scale", 0.9f, 0.5f..2f).onChanged {
+    internal val scale by float("Scale", 0.9f, 0.5f..2f).onChanged {
         EventManager.callEvent(ClickGuiScaleChangeEvent(it))
         EventManager.callEvent(ClickGuiValueChangeEvent(this))
     }
 
     @Suppress("UnusedPrivateProperty")
-    private val length by float("Length", 66f, 30f..100f, "%").onChanged {
+    internal val length by float("Length", 66f, 30f..100f, "%").onChanged {
         EventManager.callEvent(ClickGuiValueChangeEvent(this))
     }
 
     @Suppress("UnusedPrivateProperty")
-    private val fontSize by int("FontSize", 18, 14..20, "px").onChanged {
+    internal val fontSize by int("FontSize", 18, 14..20, "px").onChanged {
         EventManager.callEvent(ClickGuiValueChangeEvent(this))
     }
 
     @Suppress("UnusedPrivateProperty", "unused")
-    private val searchBarAutoFocus by boolean("SearchBarAutoFocus", true).onChanged {
+    internal val searchBarAutoFocus by boolean("SearchBarAutoFocus", true).onChanged {
         EventManager.callEvent(ClickGuiValueChangeEvent(this))
     }
 
@@ -91,7 +114,7 @@ object ModuleClickGui :
     object Snapping : ToggleableValueGroup(this, "Snapping", true) {
 
         @Suppress("UnusedPrivateProperty", "unused")
-        private val gridSize by int("GridSize", 10, 1..100, "px").onChanged {
+        internal val gridSize by int("GridSize", 10, 1..100, "px").onChanged {
             EventManager.callEvent(ClickGuiValueChangeEvent(ModuleClickGui))
         }
 
@@ -106,10 +129,6 @@ object ModuleClickGui :
         tree(Snapping)
     }
 
-    @Suppress("UnusedPrivateProperty")
-    private val useStandaloneScreen by boolean("Cache", true).onChanged {
-        mc.execute(::onEnabled)
-    }
 
     // Standalone screen instance for caching
     private var standaloneScreen: CustomStandaloneMinecraftScreen? = null
@@ -124,6 +143,14 @@ object ModuleClickGui :
             return
         }
 
+        if (isNativeMode) {
+            mc.execute {
+                mc.gui.setScreen(ClickGuiNativeScreen(mc.gui.screen()))
+            }
+            super.onEnabled()
+            return
+        }
+
         updateStandaloneScreen()
         mc.execute {
             mc.gui.setScreen(standaloneScreen ?: CustomSharedMinecraftScreen(CustomScreenType.CLICK_GUI))
@@ -135,7 +162,7 @@ object ModuleClickGui :
     private val worldChangeHandler = sequenceHandler<WorldChangeEvent>(
         priority = OBJECTION_AGAINST_EVERYTHING
     ) { event ->
-        if (event.world == null || !useStandaloneScreen) {
+        if (event.world == null || !Cef.useStandaloneScreen) {
             return@sequenceHandler
         }
 
@@ -159,7 +186,7 @@ object ModuleClickGui :
 
     fun updateStandaloneScreen(): Boolean {
         // Standalone Screen Cache
-        if (useStandaloneScreen) {
+        if (Cef.useStandaloneScreen) {
             if (standaloneScreen == null) {
                 // Nothing to cache while the browser is loading or skipped
                 if (BrowserBackendManager.isInitialized) {

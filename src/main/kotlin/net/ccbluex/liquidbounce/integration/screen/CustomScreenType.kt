@@ -21,6 +21,8 @@ package net.ccbluex.liquidbounce.integration.screen
 
 import com.google.common.base.Predicates
 import com.mojang.realmsclient.RealmsMainScreen
+import net.ccbluex.liquidbounce.features.module.modules.render.ModuleClickGui
+import net.ccbluex.liquidbounce.features.module.modules.render.clickgui.ClickGuiNativeScreen
 import net.ccbluex.liquidbounce.integration.screen.impl.CustomSharedMinecraftScreen
 import net.ccbluex.liquidbounce.integration.screen.impl.InternetExplorerScreen
 import net.ccbluex.liquidbounce.utils.client.mc
@@ -60,7 +62,15 @@ enum class CustomScreenType(
 ) {
 
     HUD("hud", isInGame = true),
-    CLICK_GUI("clickgui"),
+    CLICK_GUI("clickgui", open = {
+        mc.gui.setScreen(
+            if (ModuleClickGui.isNativeMode) {
+                ClickGuiNativeScreen(mc.gui.screen())
+            } else {
+                CustomSharedMinecraftScreen(CustomScreenType.CLICK_GUI)
+            }
+        )
+    }),
     ALT_MANAGER("altmanager"),
     PROXY_MANAGER("proxymanager"),
     BASIC_MENU("basicmenu"),

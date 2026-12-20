@@ -49,5 +49,11 @@ object GlobalSettingsTarget : ValueGroup(
         )
     )
 
-    internal val visual = tree(TargetsValueGroup("Visual", default + Targets.TEAMMATES, choices = enumSetAllOf()))
+    internal val visual = tree(
+        TargetsValueGroup(
+            "Visual",
+            default + Targets.TEAMMATES,
+            choices = enumSetAllOf()
+        )
+    )
 }
