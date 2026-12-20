@@ -5,9 +5,9 @@
   "singleton": true,
   "alignment": {
     "horizontalAlignment": "Right",
-    "horizontalOffset": 0,
+    "horizontalOffset": 15,
     "verticalAlignment": "Top",
-    "verticalOffset": 0
+    "verticalOffset": 15
   },
   "values": [
     {

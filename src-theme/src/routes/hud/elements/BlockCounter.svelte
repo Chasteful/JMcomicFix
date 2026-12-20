@@ -7,13 +7,9 @@
     import {blockCount} from './island/Island';
     import {cubicOut} from "svelte/easing";
     import {Tween} from "svelte/motion";
-    import type {HudBlockCounterSettings} from "../components";
+    import {readable} from "svelte/store";
 
     export let settings: { [name: string]: any };
-
-    let cSettings: HudBlockCounterSettings;
-
-    $: cSettings = settings as HudBlockCounterSettings;
 
     let nextBlock: string | undefined = undefined;
     let count: number | undefined = undefined;
@@ -21,7 +17,19 @@
     let contentElement: HTMLDivElement;
     let firstAppear = true;
     let scaffoldEnable = false
-    const maxWidth = new Tween(0, {duration: 150, easing: cubicOut});
+
+    const maxWidth = new Tween(0, {
+        duration: 150,
+        easing: cubicOut
+    });
+
+    const maxWidthStore = readable(maxWidth.current, (set) => {
+        const interval = setInterval(() => {
+            set(maxWidth.current);
+        }, 16);
+
+        return () => clearInterval(interval);
+    });
 
     $: if (contentElement && count !== undefined) {
         updateMaxWidth(firstAppear);
@@ -71,7 +79,7 @@
         <div
                 class="hud hud-container"
                 bind:this={contentElement}
-                style="max-width: {maxWidth.current}px"
+                style="max-width: {$maxWidthStore}px"
                 aria-hidden={count === undefined}
                 out:FadeOut|global={{ duration: 200 }}>
             {#if nextBlock}
