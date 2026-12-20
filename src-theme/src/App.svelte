@@ -86,22 +86,22 @@
         setThemeColor("surface-color", mixColors(defaultSurfaceColor, themeColorToHex(color), SURFACE_TINT_MIX));
     }
 
-    onMount(async () => {
-        let metadata = await getMetadata();
-        let defaultSurfaceColor = metadata.colors.Tint;
+    async function initThemeColors() {
+        try {
+            const metadata = await getMetadata();
+            const defaultSurfaceColor = metadata.colors.Tint;
 
-        let theme = await getTheme(metadata.id);
-
-        applyColors(theme.colors);
-        updateThemeColors(theme.colors);
-        applyTintColor(defaultSurfaceColor, theme.colors.tint);
-
-        await insertPersistentData();
-
-        listenAlways("themeColorChange", async (event: ThemeColorChangeEvent) => {
-            if (event.themeId !== metadata?.id) {
-                return;
+            const theme = await getTheme(metadata.id);
+            if (theme?.colors) {
+                applyColors(theme.colors);
+                updateThemeColors(theme.colors);
+                applyTintColor(defaultSurfaceColor, theme.colors.tint);
             }
+
+            listenAlways("themeColorChange", async (event: ThemeColorChangeEvent) => {
+                if (event.themeId !== metadata?.id) {
+                    return;
+                }
 
             const name = event.name.toLowerCase();
 
@@ -111,6 +111,19 @@
             );
             updateThemeColor(event.name, event.value);
         });
+        } catch (error) {
+            console.error("[Theme] Failed to initialize theme colors", error);
+        }
+    }
+
+    onMount(async () => {
+        await initThemeColors();
+
+        try {
+            await insertPersistentData();
+        } catch (error) {
+            console.error("[Storage] Failed to load persistent data", error);
+        }
 
         if (isStatic) {
             return;
