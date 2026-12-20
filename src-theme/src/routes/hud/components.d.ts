@@ -49,6 +49,15 @@ interface HudNotificationsSettings {
     severities: NotificationSeverity[];
 }
 
+interface HudMotionGraphSettings {
+    scale: number;
+    mode: "Horizontal" | "Vec3";
+    horizontalColor: number;
+    xColor: number;
+    yColor: number;
+    zColor: number;
+}
+
 interface HudTextSettings {
     text: string;
     color: number;

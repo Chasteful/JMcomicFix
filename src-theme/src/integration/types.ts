@@ -240,6 +240,8 @@ export interface PlayerData {
     username: string;
     uuid: string;
     position: Vec3;
+    horizontalSpeed: number;
+    blocksPerSecond: number;
     blockPosition: Vec3;
     velocity: Vec3;
     selectedSlot: number;

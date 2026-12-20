@@ -34,7 +34,9 @@ import net.ccbluex.liquidbounce.utils.client.PlayerStatisticsTracker
 import net.ccbluex.liquidbounce.utils.client.mc
 import net.ccbluex.liquidbounce.utils.entity.armorItems
 import net.ccbluex.liquidbounce.utils.entity.getActualHealth
+import net.ccbluex.liquidbounce.utils.entity.blocksPerSecond
 import net.ccbluex.liquidbounce.utils.entity.hasHealthScoreboard
+import net.ccbluex.liquidbounce.utils.entity.horizontalSpeed
 import net.ccbluex.liquidbounce.utils.entity.netherPosition
 import net.ccbluex.liquidbounce.utils.entity.ping
 import net.ccbluex.liquidbounce.utils.inventory.EnderChestInventoryTracker
@@ -106,6 +108,8 @@ data class PlayerData(
     val uuid: String,
     val dimension: Identifier,
     val position: Vec3,
+    val horizontalSpeed: Double,
+    val blocksPerSecond: Double,
     val netherPosition: Vec3,
     val blockPosition: BlockPos,
     val velocity: Vec3,
@@ -145,6 +149,8 @@ data class PlayerData(
             player.stringUUID,
             player.level().dimension().identifier(),
             player.position(),
+            player.horizontalSpeed,
+            player.blocksPerSecond,
             player.netherPosition,
             player.blockPosition(),
             player.deltaMovement,

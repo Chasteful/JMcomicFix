@@ -95,6 +95,7 @@ import java.lang.Math.fma
 import kotlin.math.acos
 import kotlin.math.cos
 import kotlin.math.floor
+import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.sin
 import kotlin.math.sqrt
@@ -171,6 +172,9 @@ private fun LivingEntity.getBlockedDamage(source: DamageSource, damageAmount: Fl
 
     return blocksAttacks.resolveBlockedDamage(source, damageAmount, horizontalAngle)
 }
+
+val Entity.blocksPerSecond: Double
+    get()= hypot(x - xo, z - zo) * 20
 
 val Entity.netherPosition: Vec3
     get() = if (this.level().dimension() == Level.NETHER) {

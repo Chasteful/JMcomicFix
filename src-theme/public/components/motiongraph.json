@@ -1,6 +1,6 @@
 {
   "name": "MotionGraph",
-  "description":"Visualize your workout speed.",
+  "description": "Visualize your movement speed.",
   "enabled": true,
   "singleton": true,
   "alignment": {
@@ -18,6 +18,32 @@
         "min": 0.5,
         "max": 2.0
       }
+    },
+    {
+      "type": "CHOOSE",
+      "name": "Mode",
+      "value": "Horizontal",
+      "choices": ["Horizontal", "Vec3"]
+    },
+    {
+      "type": "COLOR",
+      "name": "HorizontalColor",
+      "value": 4294967295
+    },
+    {
+      "type": "COLOR",
+      "name": "XColor",
+      "value": 4278255615
+    },
+    {
+      "type": "COLOR",
+      "name": "YColor",
+      "value": 4294967040
+    },
+    {
+      "type": "COLOR",
+      "name": "ZColor",
+      "value": 4283215696
     }
   ]
 }
