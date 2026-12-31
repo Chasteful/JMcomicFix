@@ -37,6 +37,7 @@ import net.minecraft.world.entity.ai.attributes.DefaultAttributes
 import kotlin.math.max
 import kotlin.math.min
 
+@Suppress("detekt:TooManyFunctions")
 internal class GroupedListSetting(settings: ClickGuiNativeSettings) :
     Setting(settings) {
     private val searches = mutableMapOf<Value<*>, String>()
@@ -148,6 +149,7 @@ internal class GroupedListSetting(settings: ClickGuiNativeSettings) :
         return cursor
     }
 
+    @Suppress("detekt:CognitiveComplexMethod")
     private fun drawGroupRow(context: GroupRowContext, group: GroupView, y: Float, expanded: Boolean) {
         val graphics = context.graphics
         val right = context.x + context.width

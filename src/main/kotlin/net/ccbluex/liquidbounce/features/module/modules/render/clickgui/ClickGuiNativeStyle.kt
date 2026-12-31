@@ -24,6 +24,7 @@ import net.ccbluex.liquidbounce.render.drawRoundedRect
 import net.ccbluex.liquidbounce.render.engine.type.Color4b
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.network.chat.Component
+import kotlin.math.max
 
 internal object ClickGuiNativeStyle {
     private val fontScale: Float
@@ -153,6 +154,24 @@ internal object ClickGuiNativeStyle {
         rect(graphics, left, top + 1f, left + 10f, top + 5f, if (enabled) accentTrack else switchTrack, 2f)
         val knobLeft = if (enabled) left + 5f else left
         rect(graphics, knobLeft, top, knobLeft + 5f, top + 5f, if (enabled) accent else text, 2.5f)
+    }
+
+    fun scrollbar(
+        graphics: GuiGraphicsExtractor,
+        left: Float,
+        right: Float,
+        viewport: ClickGuiNativeRect,
+        scroll: Float,
+        contentHeight: Float,
+    ) {
+        val maxScroll = contentHeight - viewport.height
+        if (maxScroll <= 0f) {
+            return
+        }
+        rect(graphics, left, viewport.top, right, viewport.bottom, border, 0.5f)
+        val thumbHeight = max(16f, viewport.height * viewport.height / contentHeight)
+        val thumbTop = viewport.top + scroll / maxScroll * (viewport.height - thumbHeight)
+        rect(graphics, left, thumbTop, right, thumbTop + thumbHeight, muted, 0.5f)
     }
 
     private fun fit(value: String, scale: Float, maxWidth: Float): String {

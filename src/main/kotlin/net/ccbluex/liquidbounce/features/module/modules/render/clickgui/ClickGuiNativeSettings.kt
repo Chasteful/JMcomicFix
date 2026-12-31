@@ -52,6 +52,7 @@ import net.ccbluex.liquidbounce.features.module.modules.render.clickgui.setting.
 import net.ccbluex.liquidbounce.integration.interop.persistant.PersistentLocalStorage
 import net.minecraft.client.gui.GuiGraphicsExtractor
 
+@Suppress("detekt:TooManyFunctions")
 internal class ClickGuiNativeSettings(
     internal val screen: ClickGuiNativeScreen,
     internal val input: ClickGuiNativeInput,
