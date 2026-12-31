@@ -72,6 +72,7 @@ import net.minecraft.world.item.Item
 import net.minecraft.world.item.Items
 import net.minecraft.world.level.GameType
 import net.minecraft.world.phys.Vec3
+import java.util.function.Predicate
 
 /**
  * Global target configurable
@@ -258,15 +259,13 @@ fun ClientLevel.findEnemies(
 internal fun ClientLevel.findEnemies(
     minRange: Float,
     maxRange: Float,
-    shouldAttack: (Entity) -> Boolean,
+    shouldAttack: Predicate<Entity>,
 ): List<ObjectDoublePair<Entity>> {
     val minRangeSqr = minRange * minRange
     val maxRangeSqr = maxRange * maxRange
     val result = ArrayList<ObjectDoubleImmutablePair<Entity>>()
 
-    getEntitiesInCube(player.eyePosition, maxRange.toDouble()) {
-        shouldAttack(it)
-    }.forEach { entity ->
+    for (entity in getEntitiesInCube(player.eyePosition, maxRange.toDouble(), shouldAttack)) {
         val distSqr = entity.squaredBoxedDistanceTo(player)
         if (distSqr in minRangeSqr..maxRangeSqr) {
             result += ObjectDoubleImmutablePair(entity, distSqr)

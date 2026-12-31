@@ -16,23 +16,20 @@
  * You should have received a copy of the GNU General Public License
  * along with LiquidBounce. If not, see <https://www.gnu.org/licenses/>.
  */
-package net.ccbluex.liquidbounce.utils.client
+package net.ccbluex.liquidbounce.gametest
 
-import java.util.function.BooleanSupplier
+import net.ccbluex.gametest.harness.ClientGameTest
 
-/**
- * Represents an operation that does not return a result and can only be executed once when [canExecute] returns true.
- * This is protected, so all future calls won't execute the actual [action].
- */
-class RestrictedSingleUseAction(private val canExecute: BooleanSupplier, private val action: Runnable) {
+private const val MAX_WAIT_TICKS = 100
 
-    private var isExecuted = false
+private fun openClipLines() = Thread.getAllStackTraces().keys.filter { it.isAlive && it.name == "Direct Clip" }
 
-    operator fun invoke() {
-        if (!isExecuted && canExecute.asBoolean) {
-            action.run()
-            isExecuted = true
-        }
+class SplashSoundGameTest : ClientGameTest({ context ->
+    var open = openClipLines()
+    var waited = 0
+    while (open.isNotEmpty() && waited++ < MAX_WAIT_TICKS) {
+        context.waitTicks(1)
+        open = openClipLines()
     }
-
-}
+    check(open.isEmpty()) { "The splash left ${open.size} Java Sound clip lines open" }
+})
